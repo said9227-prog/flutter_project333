@@ -9,7 +9,6 @@ import '../features/fiqh/fiqh_screen.dart';
 import '../features/hadith/hadith_screens.dart';
 import '../features/hajj/hajj_screen.dart';
 import '../features/hijri_calendar/hijri_calendar_screen.dart';
-import '../features/islamic_ai/islamic_ai_screen.dart';
 import '../features/islamic_history/islamic_history_screen.dart';
 import '../features/islamic_knowledge/knowledge_screens.dart';
 import '../features/islamic_knowledge/prophets_screen.dart';
@@ -77,7 +76,6 @@ class Routes {
   static const history = '/history';
   static const prophets = '/prophets';
   static const names = '/names';
-  static const ai = '/ai';
   static const search = '/search';
   static const tracker = '/tracker';
   static const dailyWorship = '/daily-worship';
@@ -128,7 +126,6 @@ class AppRouter {
     Routes.history: (_) => const IslamicHistoryScreen(),
     Routes.prophets: (_) => const ProphetsScreen(),
     Routes.names: (_) => const NamesScreen(),
-    Routes.ai: (_) => const IslamicAiScreen(),
     Routes.search: (_) => const UniversalSearchScreen(),
     Routes.tracker: (_) => const WorshipTrackerScreen(),
     Routes.dailyWorship: (_) => const DailyWorshipScreen(),
