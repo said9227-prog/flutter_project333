@@ -1,19 +1,20 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/app_localization.dart';
-import '../../../core/utilities/arabic_text.dart';
+import '../../../core/widgets/ui.dart';
 import '../../quran_audio/quran_audio_controller.dart';
 import '../../quran_tafsir/ayah_details_sheet.dart';
-import '../../settings/settings_controller.dart';
 import '../data/quran_repository.dart';
 import 'quran_controller.dart';
+import 'mushaf_page_store.dart';
 
-/// Page-by-page reading (604 pages, same pagination as the Madinah mushaf
-/// metadata of the data source). Swipe to turn pages; tap an ayah for details.
+/// Authentic scanned-page reader. Quran text is used only for navigation;
+/// the printed page itself is displayed as its original image.
 class MushafPageScreen extends StatefulWidget {
   const MushafPageScreen({super.key, this.initialPage = 1});
-
   final int initialPage;
 
   @override
@@ -21,162 +22,178 @@ class MushafPageScreen extends StatefulWidget {
 }
 
 class _MushafPageScreenState extends State<MushafPageScreen> {
-  late final PageController _pages = PageController(
-    initialPage: widget.initialPage - 1,
-  );
-  late int _current = widget.initialPage;
-  final Map<int, Future<List<String>>> _translationCache = {};
+  late final PageController _controller =
+      PageController(initialPage: widget.initialPage.clamp(1, 604) - 1);
+  final _store = MushafPageStore();
+  final Map<int, Future<File>> _files = {};
+  late int _page = widget.initialPage.clamp(1, 604);
+  bool _allBusy = false;
+  int _progress = 0;
+  String? _error;
 
-  Future<List<String>> _translationFor(int surah) =>
-      _translationCache.putIfAbsent(
-        surah,
-        () => context.read<QuranRepository>().translation(surah),
-      );
+  Future<File> _load(int page) =>
+      _files.putIfAbsent(page, () => _store.ensurePage(page));
+
+  Future<void> _saveCurrent() async {
+    try {
+      await _load(_page);
+      if (mounted) context.toast(context.tr('تم حفظ الصفحة دون إنترنت', 'Page saved for offline reading'));
+    } catch (e) {
+      if (mounted) context.toast(e.toString());
+    }
+  }
+
+  Future<void> _saveAll() async {
+    if (_allBusy) return;
+    setState(() { _allBusy = true; _error = null; });
+    try {
+      _progress = await _store.downloadedCount();
+      await _store.downloadAll(onProgress: (done, total) {
+        if (mounted) setState(() => _progress = done);
+      });
+      if (mounted) context.toast(context.tr('اكتمل تنزيل صفحات المصحف الـ604', 'All 604 Mushaf pages downloaded'));
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _allBusy = false);
+    }
+  }
+
+  Future<void> _goToPage() async {
+    final input = TextEditingController(text: '$_page');
+    final selected = await showDialog<int>(
+      context: context,
+      builder: (d) => AlertDialog(
+        title: Text(context.tr('انتقال إلى صفحة', 'Go to page')),
+        content: TextField(controller: input, autofocus: true, keyboardType: TextInputType.number,
+          decoration: const InputDecoration(hintText: '1–604')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d), child: Text(context.tr('إلغاء', 'Cancel'))),
+          FilledButton(onPressed: () {
+            final n = int.tryParse(input.text);
+            if (n != null && n >= 1 && n <= 604) Navigator.pop(d, n);
+          }, child: Text(context.tr('انتقال', 'Go')),
+        ],
+      ),
+    );
+    input.dispose();
+    if (selected != null && mounted) _controller.jumpToPage(selected - 1);
+  }
+
+  Future<void> _selectAyah() async {
+    final repo = context.read<QuranRepository>();
+    final list = repo.pageAyahs(_page);
+    final chosen = await showModalBottomSheet<dynamic>(
+      context: context,
+      isScrollControlled: true,
+      builder: (d) => SafeArea(
+        child: SizedBox(height: MediaQuery.sizeOf(d).height * .72,
+          child: ListView(children: [
+            ListTile(title: Text(context.tr('آيات الصفحة — اختر آية للتلاوة', 'Verses on this page — choose one to play'))),
+            for (final a in list)
+              ListTile(
+                title: Text('${repo.surah(a.surah).nameAr} • ${a.number}', textDirection: TextDirection.rtl),
+                subtitle: Text(repo.displayText(a), maxLines: 2, overflow: TextOverflow.ellipsis, textDirection: TextDirection.rtl),
+                onTap: () => Navigator.pop(d, a),
+                onLongPress: () => showAyahDetails(context, a.surah, a.number),
+              ),
+          ]),
+        ),
+      ),
+    );
+    if (chosen != null && mounted) {
+      await context.read<QuranAudioController>().playAyah(chosen.surah, chosen.number);
+      showAyahDetails(context, chosen.surah, chosen.number);
+    }
+  }
 
   @override
   void dispose() {
-    final repo = context.read<QuranRepository>();
-    final first = repo.pageAyahs(_current).firstOrNull;
-    if (first != null) {
-      context.read<QuranController>().markRead(first.surah, first.number);
-    }
-    _pages.dispose();
+    final first = context.read<QuranRepository>().pageAyahs(_page).firstOrNull;
+    if (first != null) context.read<QuranController>().markRead(first.surah, first.number);
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final repo = context.read<QuranRepository>();
-    final settings = context.watch<SettingsController>();
     final audio = context.watch<QuranAudioController>();
+    final verses = repo.pageAyahs(_page);
+    final first = verses.isEmpty ? null : verses.first;
+    final last = verses.isEmpty ? null : verses.last;
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          '${context.tr('صفحة', 'Page')} $_current / ${QuranRepository.pageCount}',
-        ),
+        title: Text('${context.tr('مصحف المدينة', 'Madinah Mushaf')} • $_page / 604'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.format_size),
-            onPressed: () => settings.setQuranFontSize(
-              settings.quranFontSize >= 40 ? 24 : settings.quranFontSize + 4,
-            ),
+          IconButton(tooltip: context.tr('حفظ الصفحة', 'Save page offline'),
+            onPressed: _saveCurrent, icon: const Icon(Icons.download_for_offline_outlined)),
+          IconButton(tooltip: context.tr('انتقال إلى صفحة', 'Go to page'),
+            onPressed: _goToPage, icon: const Icon(Icons.find_in_page_outlined)),
+          PopupMenuButton<String>(
+            tooltip: context.tr('تنزيل المصحف كاملاً', 'Download full Mushaf'),
+            onSelected: (v) { if (v == 'all') _saveAll(); },
+            itemBuilder: (_) => [PopupMenuItem(value: 'all',
+              child: Text(context.tr('تنزيل جميع الصفحات (604)', 'Download all 604 pages')))],
           ),
         ],
       ),
-      body: PageView.builder(
-        controller: _pages,
-        itemCount: QuranRepository.pageCount,
-        onPageChanged: (i) => setState(() => _current = i + 1),
-        itemBuilder: (context, index) {
-          final ayahs = repo.pageAyahs(index + 1);
-          if (ayahs.isEmpty) return const SizedBox.shrink();
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-            child: Column(
-              children: [
-                Text(
-                  '${context.tr('مصحف المدينة · رواية حفص', 'Madinah Mushaf · Hafs')}  •  ${context.tr('الجزء', 'Juz')} ${ayahs.first.juz}',
-                  style: context.text.labelMedium,
-                ),
-                const SizedBox(height: 8),
-                for (final a in ayahs) ...[
-                  if (a.number == 1)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            decoration: BoxDecoration(
-                              color: context.cs.primaryContainer,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              repo.surah(a.surah).nameAr,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontFamily: 'AmiriQuran',
-                                fontSize: 24,
-                              ),
-                            ),
-                          ),
-                          if (repo.surah(a.surah).hasSeparateBismillah)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Text(
-                                repo.bismillah,
-                                textDirection: TextDirection.rtl,
-                                style: TextStyle(
-                                  fontFamily: 'AmiriQuran',
-                                  fontSize: settings.quranFontSize,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  InkWell(
-                    onTap: () => showAyahDetails(context, a.surah, a.number),
-                    child: Container(
-                      width: double.infinity,
-                      color:
-                          audio.isActive &&
-                              audio.surah == a.surah &&
-                              audio.ayah == a.number
-                          ? context.cs.primaryContainer
-                          : null,
-                      child: Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(text: repo.displayText(a)),
-                            TextSpan(
-                              text:
-                                  ' \uFD3F${ArabicText.toArabicDigits('${a.number}')}\uFD3E ',
-                              style: TextStyle(color: context.cs.tertiary),
-                            ),
-                          ],
-                        ),
-                        textDirection: TextDirection.rtl,
-                        textAlign: TextAlign.justify,
-                        style: TextStyle(
-                          fontFamily: 'AmiriQuran',
-                          fontSize: settings.quranFontSize,
-                          height: 2.1,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (settings.showTranslation)
-                    FutureBuilder<List<String>>(
-                      future: _translationFor(a.surah),
-                      builder: (context, snapshot) {
-                        if (!snapshot.hasData ||
-                            a.number > snapshot.data!.length) {
-                          return const SizedBox.shrink();
-                        }
-                        return Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(8, 2, 8, 12),
-                          child: Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: Text(
-                              snapshot.data![a.number - 1],
-                              textAlign: TextAlign.start,
-                              style: context.text.bodyMedium?.copyWith(
-                                color: context.cs.onSurfaceVariant,
-                                height: 1.6,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                ],
-              ],
-            ),
-          );
-        },
-      ),
+      body: Column(children: [
+        if (_allBusy) LinearProgressIndicator(value: _progress / 604),
+        if (_allBusy) Padding(padding: const EdgeInsets.all(6),
+          child: Text('${context.tr('الصفحات المحفوظة', 'Pages downloaded')}: $_progress / 604')),
+        if (_error != null) MaterialBanner(content: Text(_error!),
+          actions: [TextButton(onPressed: () => setState(() => _error = null), child: const Text('OK'))]),
+        Expanded(child: PageView.builder(
+          controller: _controller,
+          itemCount: 604,
+          onPageChanged: (i) => setState(() => _page = i + 1),
+          itemBuilder: (context, index) {
+            final p = index + 1;
+            return FutureBuilder<File>(
+              future: _load(p),
+              builder: (context, snapshot) {
+                if (snapshot.hasError) return Center(child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.cloud_off, size: 42),
+                    Text(context.tr('لم تُحمّل صورة الصفحة. اتصل بالإنترنت ثم أعد المحاولة.', 'Page image not available. Connect and retry.')),
+                    FilledButton.icon(onPressed: () => setState(() => _files.remove(p)),
+                      icon: const Icon(Icons.refresh), label: Text(context.tr('إعادة المحاولة', 'Retry'))),
+                  ]),
+                ));
+                if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+                return ColoredBox(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFF17231D) : const Color(0xFFF8F3E6),
+                  child: InteractiveViewer(minScale: 1, maxScale: 4,
+                    child: Center(child: Image.file(snapshot.data!,
+                      fit: BoxFit.contain, width: double.infinity, height: double.infinity,
+                      cacheWidth: 1000, filterQuality: FilterQuality.medium,
+                      errorBuilder: (_, __, ___) => Center(child: Text(context.tr('الصورة تالفة؛ أعد تنزيل الصفحة.', 'Image corrupt; download page again.'))))),
+                );
+              },
+            );
+          },
+        )),
+        Container(width: double.infinity, padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+          color: context.cs.surfaceContainer,
+          child: Column(children: [
+            Text(first == null ? '' : '${repo.surah(first.surah).nameAr} • ${context.tr('الجزء', 'Juz')} ${first.juz}',
+              style: context.text.labelMedium),
+            if (audio.isActive) Text('${context.tr('التلاوة الحالية', 'Reciting')}: ${repo.surah(audio.surah).nameAr} • ${audio.ayah}'),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              IconButton(onPressed: _page > 1 ? () => _controller.previousPage(duration: const Duration(milliseconds: 220), curve: Curves.easeOut) : null,
+                icon: const Icon(Icons.chevron_left)),
+              Text(first == null ? '$_page' : '${first.surah}:${first.number} — ${last!.surah}:${last.number}'),
+              IconButton(onPressed: _page < 604 ? () => _controller.nextPage(duration: const Duration(milliseconds: 220), curve: Curves.easeOut) : null,
+                icon: const Icon(Icons.chevron_right)),
+              IconButton(tooltip: context.tr('اختيار آية', 'Select ayah'), onPressed: _selectAyah,
+                icon: const Icon(Icons.format_list_numbered)),
+            ]),
+          ]),
+        ),
+      ]),
     );
   }
 }
