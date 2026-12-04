@@ -61,7 +61,14 @@ jobs:
             exit 1
           fi
           echo "Using SDK manager: $SDKMANAGER"
+          set +e
           yes | "$SDKMANAGER" --licenses >/dev/null
+          LICENSE_STATUS=${PIPESTATUS[1]}
+          set -e
+          if [ "$LICENSE_STATUS" -ne 0 ]; then
+            echo "Android SDK license acceptance failed with exit code $LICENSE_STATUS"
+            exit "$LICENSE_STATUS"
+          fi
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
           flutter --version 2>&1 | tee build-logs/flutter-version.txt
           java -version 2>&1 | tee build-logs/java-version.txt
