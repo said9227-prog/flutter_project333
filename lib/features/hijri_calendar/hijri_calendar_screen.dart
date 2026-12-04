@@ -409,19 +409,19 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
     var start = HijriTools.toGregorian(hYear, e.month, e.day);
     var y = hYear;
     final requestedEndDay = e.endDay ?? e.day;
-    final endDay = requestedEndDay.clamp(
+    var actualEndDay = requestedEndDay.clamp(
       1,
       HijriTools.monthLength(hYear, e.month),
     );
-    var end = HijriTools.toGregorian(hYear, e.month, endDay);
+    var end = HijriTools.toGregorian(hYear, e.month, actualEndDay);
     if (end.isBefore(DateTime(today.year, today.month, today.day))) {
       y = hYear + 1;
       start = HijriTools.toGregorian(y, e.month, e.day);
-      final nextEndDay = requestedEndDay.clamp(
+      actualEndDay = requestedEndDay.clamp(
         1,
         HijriTools.monthLength(y, e.month),
       );
-      end = HijriTools.toGregorian(y, e.month, nextEndDay);
+      end = HijriTools.toGregorian(y, e.month, actualEndDay);
     }
     final daysLeft = start
         .difference(DateTime(today.year, today.month, today.day))
@@ -431,7 +431,7 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
       child: ListTile(
         title: Text(context.tr(e.ar, e.en)),
         subtitle: Text(
-          '${e.day}${e.endDay != null ? '-${e.endDay}' : ''} ${HijriTools.monthName(context, e.month)} $y\n${_fmt(start)}${e.endDay != null ? ' → ${_fmt(end)}' : ''}${e.note != null ? '\n${e.note}' : ''}',
+          '${e.day}${e.endDay != null ? '-$actualEndDay' : ''} ${HijriTools.monthName(context, e.month)} $y\n${_fmt(start)}${e.endDay != null ? ' → ${_fmt(end)}' : ''}${e.note != null ? '\n${e.note}' : ''}',
         ),
         isThreeLine: true,
         trailing: Column(
