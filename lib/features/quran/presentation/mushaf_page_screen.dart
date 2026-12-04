@@ -72,7 +72,7 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
           FilledButton(onPressed: () {
             final n = int.tryParse(input.text);
             if (n != null && n >= 1 && n <= 604) Navigator.pop(d, n);
-          }, child: Text(context.tr('انتقال', 'Go')),
+          }, child: Text(context.tr('انتقال', 'Go'))),
         ],
       ),
     );
@@ -165,12 +165,30 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
                 if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
                 return ColoredBox(
                   color: Theme.of(context).brightness == Brightness.dark
-                      ? const Color(0xFF17231D) : const Color(0xFFF8F3E6),
-                  child: InteractiveViewer(minScale: 1, maxScale: 4,
-                    child: Center(child: Image.file(snapshot.data!,
-                      fit: BoxFit.contain, width: double.infinity, height: double.infinity,
-                      cacheWidth: 1000, filterQuality: FilterQuality.medium,
-                      errorBuilder: (_, __, ___) => Center(child: Text(context.tr('الصورة تالفة؛ أعد تنزيل الصفحة.', 'Image corrupt; download page again.'))))),
+                      ? const Color(0xFF17231D)
+                      : const Color(0xFFF8F3E6),
+                  child: InteractiveViewer(
+                    minScale: 1,
+                    maxScale: 4,
+                    child: Center(
+                      child: Image.file(
+                        snapshot.data!,
+                        fit: BoxFit.contain,
+                        width: double.infinity,
+                        height: double.infinity,
+                        cacheWidth: 1000,
+                        filterQuality: FilterQuality.medium,
+                        errorBuilder: (context, error, stack) {
+                          return Center(
+                            child: Text(context.tr(
+                              'الصورة تالفة؛ أعد تنزيل الصفحة.',
+                              'Image corrupt; download page again.',
+                            )),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
                 );
               },
             );
