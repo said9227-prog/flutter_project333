@@ -191,10 +191,10 @@ class HomeScreen extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 110,
+              maxCrossAxisExtent: 145,
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              childAspectRatio: 0.95,
+              childAspectRatio: 0.88,
             ),
             itemCount: appFeatures.length,
             itemBuilder: (context, i) {
@@ -206,9 +206,9 @@ class HomeScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     CircleAvatar(
-                      radius: 22,
+                      radius: 30,
                       backgroundColor: context.cs.primaryContainer,
-                      child: Icon(f.icon, size: 22, color: context.cs.primary),
+                      child: Icon(f.icon, size: 30, color: context.cs.primary),
                     ),
                     const SizedBox(height: 6),
                     Text(
