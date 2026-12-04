@@ -5,6 +5,7 @@ import '../../app/app_localization.dart';
 import '../../core/storage/app_database.dart';
 import '../../core/widgets/ui.dart';
 import '../quran/data/quran_repository.dart';
+import '../quran/presentation/mushaf_page_screen.dart';
 import '../quran_audio/quran_audio_controller.dart';
 
 /// Quran memorization: choose a passage, repeat it with the recitation, hide
@@ -22,6 +23,8 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
   int _to = 7;
   int _reps = 5;
   bool _hidden = false;
+  bool _stepByStep = false;
+  int _stepAyah = 1;
   final Set<int> _revealed = {};
   List<Map<String, Object?>> _sessions = [];
 
@@ -115,6 +118,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                     _from = 1;
                     _to = repo.surah(v).ayahCount.clamp(1, 7);
                     _revealed.clear();
+                    _stepAyah = 1;
                   }),
                 ),
                 Row(
@@ -131,6 +135,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                         _from = v!;
                         if (_to < v) _to = v;
                         _revealed.clear();
+                        _stepAyah = _from;
                       }),
                     ),
                     const SizedBox(width: 16),
@@ -145,6 +150,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                       onChanged: (v) => setState(() {
                         _to = v!;
                         _revealed.clear();
+                        _stepAyah = _from;
                       }),
                     ),
                   ],
@@ -169,6 +175,18 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.menu_book),
+                      label: Text(context.tr('فتح المقطع في المصحف', 'Open passage in Mushaf')),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => MushafPageScreen(
+                            initialPage: repo.ayah(_surah, from).page,
+                          ),
+                        ),
+                      ),
+                    ),
                     FilledButton.icon(
                       icon: const Icon(Icons.repeat),
                       label: Text(context.tr('تكرار المقطع', 'Repeat passage')),
@@ -233,7 +251,49 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
               ),
             ],
           ),
-          for (var a = from; a <= to; a++)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.tr('آية واحدة في كل مرة', 'One ayah at a time')),
+            subtitle: Text(context.tr(
+              'اعرض آية واحدة ثم انتقل إلى التالية بعد إتمام المراجعة.',
+              'Show one ayah, then move to the next after reviewing it.',
+            )),
+            value: _stepByStep,
+            onChanged: (v) => setState(() {
+              _stepByStep = v;
+              _stepAyah = from;
+              _revealed.clear();
+            }),
+          ),
+          if (_stepByStep)
+            Row(
+              children: [
+                Text('${context.tr('الآية', 'Ayah')} ${_stepAyah.clamp(from, to)} / $to'),
+                const Spacer(),
+                OutlinedButton(
+                  onPressed: _stepAyah > from
+                      ? () => setState(() {
+                            _stepAyah--;
+                            _revealed.clear();
+                          })
+                      : null,
+                  child: Text(context.tr('السابقة', 'Previous')),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: _stepAyah < to
+                      ? () => setState(() {
+                            _stepAyah++;
+                            _revealed.clear();
+                          })
+                      : null,
+                  child: Text(context.tr('الآية التالية', 'Next ayah')),
+                ),
+              ],
+            ),
+          for (var a = _stepByStep ? _stepAyah.clamp(from, to) : from;
+              a <= (_stepByStep ? _stepAyah.clamp(from, to) : to);
+              a++)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: AppCard(
@@ -241,7 +301,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                     audio.isActive && audio.surah == _surah && audio.ayah == a
                     ? context.cs.primaryContainer
                     : null,
-                onTap: _hidden
+                onTap: (_hidden || _stepByStep)
                     ? () => setState(
                         () => _revealed.contains(a)
                             ? _revealed.remove(a)
@@ -256,7 +316,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: _hidden && !_revealed.contains(a)
+                      child: (_hidden || _stepByStep) && !_revealed.contains(a)
                           ? Text(
                               context.tr(
                                 'اضغط لإظهار الآية بعد المحاولة',
