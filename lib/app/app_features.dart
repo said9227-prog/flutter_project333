@@ -236,13 +236,6 @@ const List<AppFeature> appFeatures = [
     Icons.search,
     FeatureGroup.discover,
   ),
-  AppFeature(
-    Routes.ai,
-    'المساعد الإسلامي',
-    'Islamic AI',
-    Icons.psychology_alt_outlined,
-    FeatureGroup.discover,
-  ),
   // More (المزيد)
   AppFeature(
     Routes.hijri,
