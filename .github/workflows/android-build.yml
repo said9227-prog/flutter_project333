@@ -96,6 +96,14 @@ jobs:
       - name: Resolve Flutter dependencies
         run: flutter pub get 2>&1 | tee build-logs/pub-get.txt
 
+      - name: Generate mosque launcher icons
+        run: |
+          set -euo pipefail
+          python3 -m venv .ci-venv
+          .ci-venv/bin/pip install --disable-pip-version-check pillow
+          .ci-venv/bin/python tool/generate_app_icon.py
+          dart run flutter_launcher_icons 2>&1 | tee build-logs/launcher-icons.txt
+
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed . 2>&1 | tee build-logs/format.txt
 
