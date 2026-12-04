@@ -43,7 +43,13 @@ class QuranHomeScreen extends StatelessWidget {
             ),
             PopupMenuButton<String>(
               onSelected: (v) {
-                if (v == 'open_mushaf') {
+                if (v == 'open_surah') {
+                  QuranHomeScreen.openSurah(
+                    context,
+                    quran.lastSurah ?? 1,
+                    quran.lastAyah,
+                  );
+                } else if (v == 'open_mushaf') {
                   final last = quran.lastSurah;
                   final page = last == null
                       ? 1
@@ -68,6 +74,10 @@ class QuranHomeScreen extends StatelessWidget {
                 PopupMenuItem(
                   value: 'open_mushaf',
                   child: Text(context.tr('مصحف المدينة · حفص · 604 صفحة', 'Madinah Mushaf · Hafs · 604 pages')),
+                ),
+                PopupMenuItem(
+                  value: 'open_surah',
+                  child: Text(context.tr('قراءة السورة آية بآية', 'Read surah verse by verse')),
                 ),
                 PopupMenuItem(
                   value: Routes.quranPlayer,
