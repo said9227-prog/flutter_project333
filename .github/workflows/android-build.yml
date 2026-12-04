@@ -50,14 +50,11 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Verify toolchain and accept Android licenses
         run: |
           set -euo pipefail
           yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platform-tools"
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
           flutter --version 2>&1 | tee build-logs/flutter-version.txt
           java -version 2>&1 | tee build-logs/java-version.txt
           flutter doctor -v 2>&1 | tee build-logs/flutter-doctor.txt
