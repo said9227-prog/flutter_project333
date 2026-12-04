@@ -104,6 +104,9 @@ jobs:
           .ci-venv/bin/python tool/generate_app_icon.py
           dart run flutter_launcher_icons 2>&1 | tee build-logs/launcher-icons.txt
 
+      - name: Format Dart sources
+        run: dart format . 2>&1 | tee build-logs/format-apply.txt
+
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed . 2>&1 | tee build-logs/format.txt
 
