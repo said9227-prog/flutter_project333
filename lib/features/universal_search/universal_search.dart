@@ -14,6 +14,7 @@ import '../hadith/hadith_screens.dart';
 import '../islamic_knowledge/knowledge_screens.dart';
 import '../quran/data/quran_repository.dart';
 import '../quran/presentation/quran_home_screen.dart';
+import '../quran/presentation/surah_reader_screen.dart';
 
 enum SearchType { quran, tafsir, hadith, adhkar, books, knowledge }
 
@@ -191,7 +192,16 @@ void openSearchHit(BuildContext context, SearchHit h) {
   switch (h.type) {
     case SearchType.quran || SearchType.tafsir:
       final p = h.payload as List;
-      QuranHomeScreen.openSurah(context, p[0] as int, p[1] as int);
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => SurahReaderScreen(
+            surah: p[0] as int,
+            startAyah: p[1] as int,
+            showAyahDetailsOnOpen: true,
+          ),
+        ),
+      );
     case SearchType.hadith:
       Navigator.push(
         context,
