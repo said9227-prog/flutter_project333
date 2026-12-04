@@ -25,6 +25,13 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
     initialPage: widget.initialPage - 1,
   );
   late int _current = widget.initialPage;
+  final Map<int, Future<List<String>>> _translationCache = {};
+
+  Future<List<String>> _translationFor(int surah) =>
+      _translationCache.putIfAbsent(
+        surah,
+        () => context.read<QuranRepository>().translation(surah),
+      );
 
   @override
   void dispose() {
@@ -68,7 +75,7 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
             child: Column(
               children: [
                 Text(
-                  '${context.tr('الجزء', 'Juz')} ${ayahs.first.juz}',
+                  '${context.tr('مصحف المدينة · رواية حفص', 'Madinah Mushaf · Hafs')}  •  ${context.tr('الجزء', 'Juz')} ${ayahs.first.juz}',
                   style: context.text.labelMedium,
                 ),
                 const SizedBox(height: 8),
@@ -140,6 +147,30 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
                       ),
                     ),
                   ),
+                  if (settings.showTranslation)
+                    FutureBuilder<List<String>>(
+                      future: _translationFor(a.surah),
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData ||
+                            a.number > snapshot.data!.length) {
+                          return const SizedBox.shrink();
+                        }
+                        return Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(8, 2, 8, 12),
+                          child: Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: Text(
+                              snapshot.data![a.number - 1],
+                              textAlign: TextAlign.start,
+                              style: context.text.bodyMedium?.copyWith(
+                                color: context.cs.onSurfaceVariant,
+                                height: 1.6,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                 ],
               ],
             ),
