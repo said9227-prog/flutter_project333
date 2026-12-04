@@ -5,6 +5,7 @@ import '../../../app/app_localization.dart';
 import '../../../core/utilities/arabic_text.dart';
 import '../../../core/widgets/ui.dart';
 import '../../quran_audio/quran_audio_controller.dart';
+import '../../quran_audio/reciters.dart';
 import '../../quran_tafsir/ayah_details_sheet.dart';
 import '../../settings/settings_controller.dart';
 import '../data/quran_repository.dart';
@@ -14,10 +15,11 @@ import 'quran_controller.dart';
 /// Verse-by-verse reader. The ayah that is currently being recited is
 /// highlighted and scrolled into view; the last reading position is saved.
 class SurahReaderScreen extends StatefulWidget {
-  const SurahReaderScreen({super.key, required this.surah, this.startAyah});
+  const SurahReaderScreen({super.key, required this.surah, this.startAyah, this.showAyahDetailsOnOpen = false});
 
   final int surah;
   final int? startAyah;
+  final bool showAyahDetailsOnOpen;
 
   @override
   State<SurahReaderScreen> createState() => _SurahReaderScreenState();
@@ -43,9 +45,16 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     _quran = context.read<QuranController>();
     _translation = repo.translation(widget.surah);
     _audio.addListener(_followAudio);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final a = widget.startAyah;
-      if (a != null && a > 1) _jumpTo(a);
+      if (a == null) return;
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      if (!mounted) return;
+      _jumpTo(a);
+      if (widget.showAyahDetailsOnOpen) {
+        await Future<void>.delayed(const Duration(milliseconds: 420));
+        if (mounted) showAyahDetails(context, widget.surah, a);
+      }
     });
   }
 
@@ -145,6 +154,18 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                 audio.playSurah(surah.number, startAyah: widget.startAyah ?? 1);
               }
             },
+          ),
+          PopupMenuButton<String>(
+            tooltip: context.tr('اختيار القارئ', 'Choose reciter'),
+            icon: const Icon(Icons.record_voice_over_outlined),
+            onSelected: (id) => _audio.setReciter(Reciters.byId(id)),
+            itemBuilder: (_) => [
+              for (final r in Reciters.all)
+                PopupMenuItem<String>(
+                  value: r.id,
+                  child: Text(context.tr(r.nameAr, r.nameEn)),
+                ),
+            ],
           ),
           IconButton(
             tooltip: context.tr('إعدادات القراءة', 'Reading settings'),
