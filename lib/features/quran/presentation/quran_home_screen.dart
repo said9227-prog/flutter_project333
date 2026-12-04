@@ -42,8 +42,33 @@ class QuranHomeScreen extends StatelessWidget {
               ),
             ),
             PopupMenuButton<String>(
-              onSelected: (v) => Navigator.pushNamed(context, v),
+              onSelected: (v) {
+                if (v == 'open_mushaf') {
+                  final last = quran.lastSurah;
+                  final page = last == null
+                      ? 1
+                      : quran.repository.ayah(
+                          last,
+                          (quran.lastAyah ?? 1).clamp(
+                            1,
+                            quran.repository.surah(last).ayahCount,
+                          ).toInt(),
+                        ).page;
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => MushafPageScreen(initialPage: page),
+                    ),
+                  );
+                } else {
+                  Navigator.pushNamed(context, v);
+                }
+              },
               itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'open_mushaf',
+                  child: Text(context.tr('مصحف المدينة · حفص · 604 صفحة', 'Madinah Mushaf · Hafs · 604 pages')),
+                ),
                 PopupMenuItem(
                   value: Routes.quranPlayer,
                   child: Text(context.tr('مشغّل التلاوة', 'Audio player')),
