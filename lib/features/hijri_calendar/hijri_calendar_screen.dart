@@ -43,15 +43,33 @@ class HijriTools {
       HijriCalendar.fromDate(DateTime(d.year, d.month, d.day, 12));
 
   static DateTime toGregorian(int y, int m, int d) {
-    final g = HijriCalendar().hijriToGregorian(y, m, d);
+    if (y < 1356 || y > 1500 || m < 1 || m > 12 || d < 1 || d > 30) {
+      throw RangeError('Hijri date is outside the Umm al-Qura table.');
+    }
+    final cal = HijriCalendar()
+      ..hYear = y
+      ..hMonth = m
+      ..hDay = d;
+    if (!cal.isValid()) {
+      throw ArgumentError('Invalid Hijri date: $y-$m-$d');
+    }
+    final g = cal.hijriToGregorian(y, m, d);
     return DateTime(g.year, g.month, g.day);
   }
 
   static int monthLength(int y, int m) {
-    final cal = HijriCalendar()
-      ..hYear = y
-      ..hMonth = m;
-    return cal.lengthOfMonth;
+    final first = toGregorian(y, m, 1);
+    if (y == 1500 && m == 12) {
+      final cal = HijriCalendar()
+        ..hYear = y
+        ..hMonth = m
+        ..hDay = 1;
+      return cal.lengthOfMonth;
+    }
+    final next = m == 12
+        ? toGregorian(y + 1, 1, 1)
+        : toGregorian(y, m + 1, 1);
+    return next.difference(first).inDays;
   }
 
   static String monthName(BuildContext context, int m) =>
@@ -142,9 +160,12 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
       m = 12;
       y--;
     }
+    if (y < 1356 || y > 1500) return;
     setState(() {
       _month = m;
       _year = y;
+      final maxDay = HijriTools.monthLength(y, m);
+      if (_hd > maxDay) _hd = maxDay;
     });
   }
 
@@ -209,65 +230,62 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
               ),
             ],
           ),
-          GridView.count(
-            crossAxisCount: 7,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 0.85,
-            children: [
-              for (final d
-                  in context.isAr
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final cellWidth = (constraints.maxWidth - 12) / 7;
+              return Wrap(
+                children: [
+                  for (final label in context.isAr
                       ? ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س']
                       : ['S', 'M', 'T', 'W', 'T', 'F', 'S'])
-                Center(child: Text(d, style: context.text.labelMedium)),
-              for (var i = 0; i < offset; i++) const SizedBox.shrink(),
-              for (var d = 1; d <= length; d++)
-                Builder(
-                  builder: (context) {
-                    final g = HijriTools.toGregorian(_year, _month, d);
-                    final isToday =
-                        g.year == today.year &&
-                        g.month == today.month &&
-                        g.day == today.day;
-                    final white = d >= 13 && d <= 15;
-                    return Container(
-                      margin: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        color: isToday
-                            ? context.cs.primary
-                            : (white ? context.cs.primaryContainer : null),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: context.cs.outlineVariant.withValues(
-                            alpha: 0.4,
-                          ),
-                        ),
+                    SizedBox(
+                      width: cellWidth,
+                      height: 34,
+                      child: Center(
+                        child: Text(label, style: context.text.labelMedium),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            '$d',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              color: isToday ? context.cs.onPrimary : null,
+                    ),
+                  for (var i = 0; i < offset; i++)
+                    SizedBox(width: cellWidth, height: 52),
+                  for (var d = 1; d <= length; d++)
+                    Builder(
+                      builder: (context) {
+                        final g = HijriTools.toGregorian(_year, _month, d);
+                        final isToday = g.year == today.year &&
+                            g.month == today.month && g.day == today.day;
+                        final white = d >= 13 && d <= 15;
+                        return Container(
+                          width: cellWidth - 2,
+                          height: 48,
+                          margin: const EdgeInsets.all(1),
+                          decoration: BoxDecoration(
+                            color: isToday
+                                ? context.cs.primary
+                                : (white ? context.cs.primaryContainer : null),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: context.cs.outlineVariant.withValues(alpha: 0.4),
                             ),
                           ),
-                          Text(
-                            '${g.day}/${g.month}',
-                            style: TextStyle(
-                              fontSize: 9,
-                              color: isToday
-                                  ? context.cs.onPrimary
-                                  : context.cs.outline,
-                            ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text('$d', style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: isToday ? context.cs.onPrimary : null,
+                              )),
+                              Text('${g.day}/${g.month}', style: TextStyle(
+                                fontSize: 9,
+                                color: isToday ? context.cs.onPrimary : context.cs.outline,
+                              )),
+                            ],
                           ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-            ],
+                        );
+                      },
+                    ),
+                ],
+              );
+            },
           ),
           Padding(
             padding: const EdgeInsets.all(8),
