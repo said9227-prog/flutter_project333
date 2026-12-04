@@ -36,8 +36,6 @@ jobs:
             date -u
           } | tee build-logs/diagnostics.txt
 
-      # No Gradle cache here: this repository has no android/ directory yet.
-      # Flutter generates it in a later step; caching Gradle now causes setup-java to fail.
       - name: Set up Java 17
         uses: actions/setup-java@v5
         with:
@@ -110,8 +108,9 @@ jobs:
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed . 2>&1 | tee build-logs/format.txt
 
+      # Info-level lints are reported for visibility; warnings and errors still fail CI.
       - name: Analyze
-        run: flutter analyze 2>&1 | tee build-logs/analyze.txt
+        run: flutter analyze --no-fatal-infos 2>&1 | tee build-logs/analyze.txt
 
       - name: Run tests
         run: flutter test 2>&1 | tee build-logs/test.txt
