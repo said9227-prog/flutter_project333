@@ -408,12 +408,20 @@ class _HijriCalendarScreenState extends State<HijriCalendarScreen> {
   ) {
     var start = HijriTools.toGregorian(hYear, e.month, e.day);
     var y = hYear;
-    final endDay = e.endDay ?? e.day;
+    final requestedEndDay = e.endDay ?? e.day;
+    final endDay = requestedEndDay.clamp(
+      1,
+      HijriTools.monthLength(hYear, e.month),
+    );
     var end = HijriTools.toGregorian(hYear, e.month, endDay);
     if (end.isBefore(DateTime(today.year, today.month, today.day))) {
       y = hYear + 1;
       start = HijriTools.toGregorian(y, e.month, e.day);
-      end = HijriTools.toGregorian(y, e.month, endDay);
+      final nextEndDay = requestedEndDay.clamp(
+        1,
+        HijriTools.monthLength(y, e.month),
+      );
+      end = HijriTools.toGregorian(y, e.month, nextEndDay);
     }
     final daysLeft = start
         .difference(DateTime(today.year, today.month, today.day))
