@@ -1,0 +1,120 @@
+name: Android Build
+
+# Builds the ALOUNI ISLAMIC release APK on GitHub-hosted Ubuntu runners.
+# Nothing has to be installed on your phone or computer: upload this project
+# to a GitHub repository, open the Actions tab and run "Android Build".
+# The Flutter project is expected at the repository root (the contents of
+# assets/flutter_project/ from the ZIP, including this .github directory).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Analyze, test and build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare build log directory
+        run: mkdir -p build-logs
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Verify Flutter and Java versions
+        run: |
+          flutter --version 2>&1 | tee build-logs/flutter-version.txt
+          java -version 2>&1 | tee build-logs/java-version.txt
+
+      - name: Generate Android platform files if missing
+        run: |
+          if [ ! -d android ]; then
+            flutter create --org com.alouni --project-name alouni_islamic \
+              --platforms=android . 2>&1 | tee build-logs/flutter-create.txt
+          else
+            echo "android/ already exists, skipping flutter create" | tee build-logs/flutter-create.txt
+          fi
+
+      - name: Configure Android (permissions, receivers, desugaring, Adhan file)
+        run: python3 tool/configure_android.py 2>&1 | tee build-logs/configure-android.txt
+
+      - name: Install SQLite for the FFI-based tests
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Resolve Flutter dependencies
+        run: flutter pub get 2>&1 | tee build-logs/pub-get.txt
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed . 2>&1 | tee build-logs/format.txt
+
+      - name: Analyze
+        run: flutter analyze 2>&1 | tee build-logs/analyze.txt
+
+      - name: Run tests
+        run: flutter test 2>&1 | tee build-logs/test.txt
+
+      - name: Validate Android configuration
+        run: |
+          set -e
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          for needle in POST_NOTIFICATIONS SCHEDULE_EXACT_ALARM RECEIVE_BOOT_COMPLETED \
+                        ScheduledNotificationBootReceiver com.ryanheise.audioservice.AudioService; do
+            grep -q "$needle" "$MANIFEST" || { echo "Missing $needle in manifest"; exit 1; }
+          done
+          ls android/app/build.gradle* | tee build-logs/gradle-files.txt
+          grep -Eq "isCoreLibraryDesugaringEnabled|coreLibraryDesugaringEnabled" android/app/build.gradle* \
+            || { echo "Core library desugaring is not enabled"; exit 1; }
+          echo "Android configuration OK" | tee build-logs/android-validation.txt
+
+      - name: Build release APK
+        run: flutter build apk --release 2>&1 | tee build-logs/android-build.txt
+
+      - name: Verify APK exists
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          test -f "$APK" || { echo "APK was not produced"; exit 1; }
+          ls -l "$APK" | tee build-logs/apk-info.txt
+          (command -v sha256sum >/dev/null && sha256sum "$APK" | tee -a build-logs/apk-info.txt) || true
+          unzip -l "$APK" | head -n 20 | tee -a build-logs/apk-info.txt
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: alouni-islamic-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alouni-islamic-build-logs
+          path: build-logs/
+          if-no-files-found: warn

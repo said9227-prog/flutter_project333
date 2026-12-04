@@ -1,0 +1,49 @@
+{
+  "note_ar": "الترتيب هنا إرشاد تعليمي وليس حكماً شرعياً.",
+  "note_en": "The order here is educational guidance, not a religious ruling.",
+  "paths": [
+    {"id":"learn_prayer","ar":"تعلّم الصلاة","en":"Learn Prayer","icon":"mosque","steps":[
+      {"t":"topic","ref":"fiqh_purification","ar":"الطهارة","en":"Purification"},
+      {"t":"topic","ref":"fiqh_prayer","ar":"أحكام الصلاة","en":"Rulings of prayer"},
+      {"t":"quran","ref":"1","ar":"سورة الفاتحة","en":"Surah Al-Fatiha"},
+      {"t":"adhkar","ref":"after_prayer","ar":"أذكار بعد الصلاة","en":"Adhkar after prayer"},
+      {"t":"book","ref":"fiqh_sunnah","ar":"فقه السنة (قسم الصلاة)","en":"Fiqh al-Sunnah (prayer section)"}]},
+    {"id":"understand_quran","ar":"فهم القرآن","en":"Understand Quran","icon":"menu_book","steps":[
+      {"t":"quran","ref":"1","ar":"تدبّر الفاتحة","en":"Reflect on Al-Fatiha"},
+      {"t":"book","ref":"tafsir_jalalayn","ar":"تفسير الجلالين","en":"Tafsir Al-Jalalayn"},
+      {"t":"book","ref":"tafsir_saadi","ar":"تفسير السعدي","en":"Tafsir Al-Saadi"},
+      {"t":"book","ref":"tafsir_ibn_kathir","ar":"تفسير ابن كثير","en":"Tafsir Ibn Kathir"},
+      {"t":"book","ref":"tafsir_qurtubi","ar":"تفسير القرطبي","en":"Tafsir Al-Qurtubi"},
+      {"t":"book","ref":"tafsir_tabari","ar":"تفسير الطبري","en":"Tafsir Al-Tabari"}]},
+    {"id":"learn_hadith","ar":"تعلّم الحديث","en":"Learn Hadith","icon":"format_quote","steps":[
+      {"t":"book","ref":"arbaeen_nawawi","ar":"الأربعون النووية","en":"Arba'een Al-Nawawiyyah"},
+      {"t":"book","ref":"riyad_salihin","ar":"رياض الصالحين","en":"Riyad Al-Salihin"},
+      {"t":"book","ref":"sahih_bukhari","ar":"صحيح البخاري","en":"Sahih Al-Bukhari"},
+      {"t":"book","ref":"sahih_muslim","ar":"صحيح مسلم","en":"Sahih Muslim"},
+      {"t":"book","ref":"muqaddimah_ibn_salah","ar":"مقدمة ابن الصلاح","en":"Muqaddimat Ibn Al-Salah"}]},
+    {"id":"study_aqeedah","ar":"دراسة العقيدة","en":"Study Aqeedah","icon":"lightbulb","steps":[
+      {"t":"topic","ref":"aq_pillars_iman","ar":"أركان الإيمان","en":"Pillars of Iman"},
+      {"t":"book","ref":"kitab_tawhid","ar":"كتاب التوحيد","en":"Kitab Al-Tawhid"},
+      {"t":"book","ref":"tahawiyyah","ar":"العقيدة الطحاوية","en":"Al-Tahawiyyah"},
+      {"t":"book","ref":"wasitiyyah","ar":"العقيدة الواسطية","en":"Al-Wasitiyyah"}]},
+    {"id":"learn_seerah","ar":"تعلّم السيرة","en":"Learn Seerah","icon":"auto_stories","steps":[
+      {"t":"topic","ref":"se_birth","ar":"المولد والنشأة","en":"Birth and childhood"},
+      {"t":"book","ref":"raheeq","ar":"الرحيق المختوم","en":"Ar-Raheeq Al-Makhtum"},
+      {"t":"book","ref":"seerah_ibn_hisham","ar":"سيرة ابن هشام","en":"Seerah Ibn Hisham"},
+      {"t":"book","ref":"bidaya_nihaya","ar":"البداية والنهاية","en":"Al-Bidaya wa Al-Nihaya"}]},
+    {"id":"beginner_fiqh","ar":"فقه للمبتدئين","en":"Beginner Fiqh","icon":"balance","steps":[
+      {"t":"topic","ref":"fiqh_purification","ar":"الطهارة","en":"Purification"},
+      {"t":"topic","ref":"fiqh_prayer","ar":"الصلاة","en":"Prayer"},
+      {"t":"topic","ref":"fiqh_fasting","ar":"الصيام","en":"Fasting"},
+      {"t":"topic","ref":"fiqh_zakat","ar":"الزكاة","en":"Zakat"},
+      {"t":"book","ref":"fiqh_sunnah","ar":"فقه السنة","en":"Fiqh Al-Sunnah"},
+      {"t":"book","ref":"muwatta","ar":"الموطأ","en":"Al-Muwatta"}]},
+    {"id":"student_of_knowledge","ar":"طالب علم","en":"Student of Knowledge","icon":"school","steps":[
+      {"t":"book","ref":"ajurrumiyyah","ar":"الآجرومية","en":"Al-Ajurrumiyyah"},
+      {"t":"book","ref":"arbaeen_nawawi","ar":"الأربعون النووية","en":"Arba'een Al-Nawawiyyah"},
+      {"t":"book","ref":"kitab_tawhid","ar":"كتاب التوحيد","en":"Kitab Al-Tawhid"},
+      {"t":"book","ref":"tafsir_saadi","ar":"تفسير السعدي","en":"Tafsir Al-Saadi"},
+      {"t":"book","ref":"risala_shafii","ar":"الرسالة","en":"Al-Risala"},
+      {"t":"book","ref":"muwafaqat","ar":"الموافقات","en":"Al-Muwafaqat"}]}
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "disclaimer_ar": "دليل تعليمي مبني على النصوص الشرعية المشهورة. تختلف المذاهب في تصنيف بعض الأعمال (ركن/واجب/سنة) وفي أحكام الفدية، فاتبع إرشاد بعثة حجك وأهل العلم الثقات.",
+  "disclaimer_en": "An educational guide based on well-known texts. Schools differ in classifying some acts (pillar/wajib/sunnah) and in compensation rules; follow your Hajj mission and trusted scholars.",
+  "miqats": [
+    {"ar":"ذو الحليفة (أبيار علي) - لأهل المدينة","en":"Dhul Hulayfah (Abyar Ali) - for people of Madinah"},
+    {"ar":"الجحفة (رابغ) - لأهل الشام ومصر والمغرب","en":"Al-Juhfah (Rabigh) - for people of Sham, Egypt and the Maghrib"},
+    {"ar":"قرن المنازل (السيل الكبير) - لأهل نجد","en":"Qarn al-Manazil (As-Sayl al-Kabir) - for people of Najd"},
+    {"ar":"يلملم (السعدية) - لأهل اليمن","en":"Yalamlam (As-Sa'diyyah) - for people of Yemen"},
+    {"ar":"ذات عرق - لأهل العراق","en":"Dhat Irq - for people of Iraq"}
+  ],
+  "umrah": [
+    {"ar":"الغسل والتطيب في البدن (لا في ثوب الإحرام) ولبس إزار ورداء للرجل، وللمرأة لباسها الساتر بلا نقاب وقفازين.","en":"Bathe and apply perfume to the body (not to the ihram garments); men wear an izar and rida, women wear their modest dress without niqab and gloves."},
+    {"ar":"الإحرام من الميقات بنية العمرة: «لبيك عمرة» ثم التلبية.","en":"Enter ihram at the miqat with the intention of umrah, saying 'Labbayk umrah', then recite the talbiyah."},
+    {"ar":"الطواف بالكعبة سبعة أشواط تبدأ من الحجر الأسود وتنتهي عنده، والكعبة عن يسار الطائف. ويُسنّ الاضطباع والرمل في الأشواط الثلاثة الأولى للرجل.","en":"Perform seven circuits of tawaf starting and ending at the Black Stone with the Kaaba on your left. For men, idtiba' and raml in the first three circuits are sunnah."},
+    {"ar":"صلاة ركعتين خلف مقام إبراهيم إن تيسر، والشرب من زمزم.","en":"Pray two rak'ahs behind Maqam Ibrahim if possible, and drink Zamzam."},
+    {"ar":"السعي بين الصفا والمروة سبعة أشواط، يبدأ بالصفا وينتهي بالمروة.","en":"Perform sa'i between Safa and Marwah, seven laps, starting at Safa and ending at Marwah."},
+    {"ar":"الحلق أو التقصير، وبه تنتهي العمرة.","en":"Shave or trim the hair, which completes the umrah."}
+  ],
+  "hajj": [
+    {"day":"8 ذو الحجة (التروية)","day_en":"8 Dhul Hijjah (Tarwiyah)","ar":"الإحرام بالحج (للمتمتع من مكان إقامته) والتوجه إلى منى والمبيت بها وصلاة الظهر والعصر والمغرب والعشاء والفجر قصراً بلا جمع.","en":"Enter ihram for Hajj (for tamattu', from where you are staying), go to Mina, stay there and pray each prayer in its time, shortened without combining."},
+    {"day":"9 ذو الحجة (عرفة)","day_en":"9 Dhul Hijjah (Arafah)","ar":"الوقوف بعرفة بعد الزوال إلى الغروب، وهو ركن الحج الأعظم: «الحج عرفة». يُجمع الظهر والعصر جمع تقديم قصراً. والإكثار من الدعاء والذكر.","en":"Stand at Arafah from after midday until sunset - the greatest pillar: 'Hajj is Arafah'. Dhuhr and Asr are combined and shortened. Make abundant dua and dhikr."},
+    {"day":"ليلة 10 (مزدلفة)","day_en":"Night of the 10th (Muzdalifah)","ar":"الدفع بعد الغروب بسكينة إلى مزدلفة، وجمع المغرب والعشاء، والمبيت وصلاة الفجر والذكر عند المشعر الحرام، والتقاط الحصى.","en":"Proceed calmly after sunset to Muzdalifah, combine Maghrib and Isha, stay overnight, pray Fajr and remember Allah at al-Mash'ar al-Haram; collect pebbles."},
+    {"day":"10 ذو الحجة (يوم النحر)","day_en":"10 Dhul Hijjah (Day of Sacrifice)","ar":"رمي جمرة العقبة بسبع حصيات، ثم الذبح (الهدي)، ثم الحلق أو التقصير، ثم طواف الإفاضة والسعي للمتمتع. التحلل الأول بعد رمي الجمرة والحلق.","en":"Stone Jamrat al-Aqabah with seven pebbles, then sacrifice, then shave or trim, then tawaf al-ifadah and sa'i for the one performing tamattu'. The first release comes after stoning and shaving."},
+    {"day":"11 و12 (و13) ذو الحجة (أيام التشريق)","day_en":"11, 12 (and 13) Dhul Hijjah (Days of Tashreeq)","ar":"المبيت بمنى ورمي الجمرات الثلاث (الصغرى ثم الوسطى ثم الكبرى) كل يوم بسبع حصيات بعد الزوال. يجوز التعجل في اليوم الثاني عشر قبل الغروب.","en":"Stay at Mina and stone the three jamarat (small, middle, large) each day with seven pebbles after midday. One may leave early on the 12th before sunset."},
+    {"day":"عند المغادرة","day_en":"Before departure","ar":"طواف الوداع لمن أراد مغادرة مكة، ويُعفى منه الحائض والنفساء.","en":"Perform the farewell tawaf before leaving Makkah; it is waived for women in menstruation or postnatal bleeding."}
+  ],
+  "modes": [
+    {"ar":"التمتع: عمرة ثم حج في نفس السنة مع التحلل بينهما، وعليه هدي.","en":"Tamattu': umrah then Hajj in the same year with release in between; a sacrifice is required."},
+    {"ar":"القِران: إحرام بالعمرة والحج معاً وعليه هدي.","en":"Qiran: ihram for umrah and Hajj together; a sacrifice is required."},
+    {"ar":"الإفراد: إحرام بالحج وحده ولا هدي عليه.","en":"Ifrad: ihram for Hajj alone; no sacrifice is required."}
+  ],
+  "duas": [
+    {"ar":"لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ","title_ar":"التلبية","title_en":"Talbiyah","src":"Sahih Al-Bukhari 1549, Sahih Muslim 1184"},
+    {"q":"2:201","title_ar":"بين الركن اليماني والحجر الأسود","title_en":"Between the Yemeni Corner and the Black Stone","src":"Quran 2:201; Abu Dawud 1892"},
+    {"q":"2:158","title_ar":"عند الصعود على الصفا","title_en":"When ascending Safa","src":"Quran 2:158; Sahih Muslim 1218"},
+    {"ar":"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ","title_ar":"دعاء يوم عرفة","title_en":"Dua of the Day of Arafah","src":"Tirmidhi 3585"}
+  ],
+  "map_points": [
+    {"ar":"المسجد الحرام","en":"Al-Masjid al-Haram","lat":21.4225,"lng":39.8262},
+    {"ar":"مشعر منى","en":"Mina","lat":21.4133,"lng":39.8933},
+    {"ar":"مشعر مزدلفة","en":"Muzdalifah","lat":21.3891,"lng":39.9361},
+    {"ar":"صعيد عرفات","en":"Arafat","lat":21.3549,"lng":39.9841}
+  ]
+}

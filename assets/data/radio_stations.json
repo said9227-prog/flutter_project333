@@ -1,0 +1,23 @@
+{
+  "note": "Each stream below returned HTTP 200 with an audio/mpeg body when this list was assembled (verified_on). Streams can change or go offline at any time: the player shows a clear error and retries instead of pretending. Additional reciter radios are fetched live from the mp3quran.net API.",
+  "verified_on": "2026-12-04",
+  "stations": [
+    {"id": "qurango_mix", "ar": "إذاعة القرآن - متنوعة لمختلف القراء", "en": "Quran Radio - Various reciters", "category": "quran", "url": "https://backup.qurango.net/radio/mix", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_tarateel", "ar": "تراتيل قصيرة متميزة", "en": "Short distinguished recitations", "category": "recitations", "url": "https://backup.qurango.net/radio/tarateel", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_alafasy", "ar": "مشاري العفاسي", "en": "Mishary Alafasy", "category": "recitations", "url": "https://backup.qurango.net/radio/mishary_alafasi", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_maher", "ar": "ماهر المعيقلي", "en": "Maher Al-Muaiqly", "category": "recitations", "url": "https://backup.qurango.net/radio/maher", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_ajamy", "ar": "أحمد العجمي", "en": "Ahmad Al-Ajamy", "category": "recitations", "url": "https://backup.qurango.net/radio/ahmad_alajmy", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_tafseer", "ar": "تفسير القرآن الكريم", "en": "Quran Tafsir", "category": "tafsir", "url": "https://backup.qurango.net/radio/tafseer", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_mukhtasar_tafsir", "ar": "المختصر في تفسير القرآن الكريم", "en": "Al-Mukhtasar fi Tafsir al-Quran", "category": "tafsir", "url": "https://backup.qurango.net/radio/mukhtasartafsir", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_fatwa", "ar": "الفتاوى العامة", "en": "General Fatwa Radio", "category": "lectures", "url": "https://backup.qurango.net/radio/fatwa", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_zilal_seerah", "ar": "في ظلال السيرة النبوية", "en": "In the Shade of the Prophet's Biography", "category": "seerah", "url": "https://backup.qurango.net/radio/fi_zilal_alsiyra", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_mukhtasar_seerah", "ar": "المختصر في السيرة النبوية", "en": "The Abridged Biography of the Prophet", "category": "seerah", "url": "https://backup.qurango.net/radio/almukhtasar_fi_alsiyra", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_prophets", "ar": "قصص الأنبياء", "en": "Stories of the Prophets", "category": "educational", "url": "https://backup.qurango.net/radio/alanbiya", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_translation_en", "ar": "ترجمة معاني القرآن - الإنجليزية", "en": "Quran meanings - English", "category": "educational", "url": "https://backup.qurango.net/radio/translation_quran_english_basit", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_athkar_morning", "ar": "أذكار الصباح", "en": "Morning adhkar", "category": "adhkar", "url": "https://backup.qurango.net/radio/athkar_sabah", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_athkar_evening", "ar": "أذكار المساء", "en": "Evening adhkar", "category": "adhkar", "url": "https://backup.qurango.net/radio/athkar_masa", "source": "mp3quran.net / qurango.net"},
+    {"id": "qurango_ruqyah", "ar": "الرقية الشرعية", "en": "Sharia ruqyah", "category": "adhkar", "url": "https://backup.qurango.net/radio/roqiah", "source": "mp3quran.net / qurango.net"},
+    {"id": "cairo_quran", "ar": "إذاعة القرآن الكريم - القاهرة", "en": "Holy Quran Radio - Cairo", "category": "external", "url": "https://stream.radiojar.com/8s5u5tpdtwzuv", "source": "Radiojar relay of Egyptian Radio (ERTU)"},
+    {"id": "saudi_quran", "ar": "إذاعة القرآن الكريم - السعودية", "en": "Holy Quran Radio - Saudi Arabia", "category": "external", "url": "https://stream.radiojar.com/0tpy1h0kxtzuv", "source": "Radiojar relay (listed in mp3quran.net radios)"}
+  ]
+}
