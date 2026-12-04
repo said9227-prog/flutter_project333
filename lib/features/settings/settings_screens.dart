@@ -85,7 +85,8 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(context.tr('نظام 24 ساعة', '24-hour clock')),
+                  title: Text(context.tr('تنسيق الوقت: 24 أو 12 ساعة', 'Time format: 24-hour or 12-hour')),
+                  subtitle: Text(context.tr('إيقاف الخيار يعرض الوقت بنظام 12 ساعة مع ص/م.', 'Turn off to use the 12-hour clock with AM/PM.')),
                   value: s.use24h,
                   onChanged: s.setUse24h,
                 ),
