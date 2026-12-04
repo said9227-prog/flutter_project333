@@ -268,7 +268,7 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
           if (_stepByStep)
             Row(
               children: [
-                Text('${context.tr('الآية', 'Ayah')} ${_stepAyah.clamp(from, to)} / $to'),
+                Text('${context.tr('الآية', 'Ayah')} ${_stepAyah.clamp(from, to).toInt()} / $to'),
                 const Spacer(),
                 OutlinedButton(
                   onPressed: _stepAyah > from
