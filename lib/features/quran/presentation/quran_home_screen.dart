@@ -14,7 +14,24 @@ import 'surah_reader_screen.dart';
 class QuranHomeScreen extends StatelessWidget {
   const QuranHomeScreen({super.key});
 
-  static void openSurah(BuildContext context, int surah, [int? ayah]) =>
+  /// Opens the authentic page-based Madinah Mushaf at the selected ayah.
+  /// The default Quran reading flow never places translation under Quran text.
+  static void openSurah(BuildContext context, int surah, [int? ayah]) {
+    final repo = context.read<QuranRepository>();
+    final safeAyah = (ayah ?? 1)
+        .clamp(1, repo.surah(surah).ayahCount)
+        .toInt();
+    final page = repo.ayah(surah, safeAyah).page;
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => MushafPageScreen(initialPage: page),
+      ),
+    );
+  }
+
+  /// Keeps the verse-by-verse text and translation reader available separately.
+  static void openSurahText(BuildContext context, int surah, [int? ayah]) =>
       Navigator.push(
         context,
         MaterialPageRoute<void>(
@@ -44,7 +61,7 @@ class QuranHomeScreen extends StatelessWidget {
             PopupMenuButton<String>(
               onSelected: (v) {
                 if (v == 'open_surah') {
-                  QuranHomeScreen.openSurah(
+                  QuranHomeScreen.openSurahText(
                     context,
                     quran.lastSurah ?? 1,
                     quran.lastAyah,
@@ -73,11 +90,17 @@ class QuranHomeScreen extends StatelessWidget {
               itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'open_mushaf',
-                  child: Text(context.tr('مصحف المدينة · حفص · 604 صفحة', 'Madinah Mushaf · Hafs · 604 pages')),
+                  child: Text(context.tr(
+                    'المصحف العثماني · حفص · 604 صفحة',
+                    'Uthmani Mushaf · Hafs · 604 pages',
+                  )),
                 ),
                 PopupMenuItem(
                   value: 'open_surah',
-                  child: Text(context.tr('قراءة السورة آية بآية', 'Read surah verse by verse')),
+                  child: Text(context.tr(
+                    'القراءة النصية والترجمة',
+                    'Text reading and translation',
+                  )),
                 ),
                 PopupMenuItem(
                   value: Routes.quranPlayer,
