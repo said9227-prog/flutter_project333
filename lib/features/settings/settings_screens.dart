@@ -216,7 +216,7 @@ class PrivacyScreen extends StatelessWidget {
           NoticeBanner(
             context.tr(
               'بياناتك الشخصية (العبادات، الإشارات، التسجيلات، المواقع) تبقى على جهازك. لا حسابات ولا تحليلات ولا إعلانات. الشبكة تُستخدم فقط عند طلبك: البث، التنزيل، التحقق من المواقيت، البحث عن مدينة أو مساجد، والمساعد إن فعّلته.',
-              'Your personal data (worship logs, bookmarks, recordings, locations) stays on your device. No accounts, analytics or ads. The network is used only when you ask: streaming, downloads, prayer validation, place and mosque search, and the AI assistant if you enable it.',
+              'Your personal data (worship logs, bookmarks, recordings, locations) stays on your device. No accounts, analytics or ads. The network is used only when you ask: streaming, downloads, prayer validation, and place or mosque search.',
             ),
           ),
           SectionHeader(context.tr('الأذونات', 'Permissions')),
