@@ -68,8 +68,4 @@ class PrefKeys {
   static const worshipGoals = 'worship_goals';
   static const lastDataUpdate = 'last_data_update';
 
-  static const aiBaseUrl = 'ai_base_url';
-  static const aiModel = 'ai_model';
-  static const aiKey = 'ai_key';
-  static const aiRemoteEnabled = 'ai_remote_enabled';
 }
