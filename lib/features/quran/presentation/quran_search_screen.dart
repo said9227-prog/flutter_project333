@@ -148,6 +148,7 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
                             builder: (_) => SurahReaderScreen(
                               surah: h.surah,
                               startAyah: h.ayah,
+                              showAyahDetailsOnOpen: true,
                             ),
                           ),
                         ),
