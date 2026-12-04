@@ -1,7 +1,7 @@
 name: alouni_islamic
 description: "ALOUNI ISLAMIC (العوني) - prayer times, Quran, radio, library, hadith, adhkar and worship tools. Offline-first native Flutter application."
 publish_to: "none"
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ">=3.9.0 <4.0.0"
@@ -56,6 +56,15 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   sqflite_common_ffi: ^2.3.4
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icons/mosque_icon.png
+  adaptive_icon_background: '#07372f'
+  adaptive_icon_foreground: assets/icons/mosque_icon_foreground.png
+  min_sdk_android: 21
 
 flutter:
   uses-material-design: true
