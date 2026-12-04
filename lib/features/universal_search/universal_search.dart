@@ -13,7 +13,6 @@ import '../hadith/hadith_repository.dart';
 import '../hadith/hadith_screens.dart';
 import '../islamic_knowledge/knowledge_screens.dart';
 import '../quran/data/quran_repository.dart';
-import '../quran/presentation/quran_home_screen.dart';
 import '../quran/presentation/surah_reader_screen.dart';
 
 enum SearchType { quran, tafsir, hadith, adhkar, books, knowledge }
