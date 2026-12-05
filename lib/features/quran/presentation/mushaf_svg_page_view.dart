@@ -221,7 +221,7 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
   }
 
   Rect _fitRect(_MushafViewBox box, Size size) {
-    final scale = (size.width / box.width).clamp(0.0, size.height / box.height);
+    final scale = (size.width / box.width).clamp(0.0, size.height / box.height).toDouble();
     final width = box.width * scale;
     final height = box.height * scale;
     return Rect.fromLTWH((size.width - width) / 2, (size.height - height) / 2,
@@ -250,7 +250,7 @@ class _WordBoxPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (selectedWord == null) return;
-    final scale = (size.width / viewBox.width).clamp(0.0, size.height / viewBox.height);
+    final scale = (size.width / viewBox.width).clamp(0.0, size.height / viewBox.height).toDouble();
     final fittedWidth = viewBox.width * scale;
     final fittedHeight = viewBox.height * scale;
     final dx = (size.width - fittedWidth) / 2;
