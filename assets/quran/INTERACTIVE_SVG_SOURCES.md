@@ -1,39 +1,34 @@
-# Interactive Madinah Mushaf data sources
+# Interactive Madinah Mushaf sources
 
-The Quran reader fetches the following version-pinned datasets after installation.
-They are cached in the application's private support directory; they are not
-embedded in the APK.
-
-## Ayah-level vector pages and hit regions
+## Page artwork and ayah hit regions
 
 - Project: https://github.com/quran-ws/quran-svg
-- Dataset: `hafs-kfqc` (KFGQPC Madani Hafs)
-- CDN release: `v1.1.1`
-- Files: `https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/NNN.svg`
-- Project contribution (ayah geometry and metadata): CC BY 4.0; project states
-  attribution is waived for use inside a product.
-- Artwork: KFGQPC digital artwork, under its published digital-use terms.
+- Immutable CDN release: `v1.1.1`
+- Edition: `hafs-kfqc` — Madinah Hafs, King Fahd Complex
+- Per-page artwork: `https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/NNN.svg`
+- Per-page ayah geometry: `https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/NNN.json`
+- Quran.ws-authored geometry and metadata: CC BY 4.0; attribution is waived for use inside an app/product.
+- Original page artwork: King Fahd Complex, under its published digital-use terms.
 
-## Word-level page decomposition and word boxes
+The Flutter reader loads one page and its small hit-map on demand, caches both
+inside app support storage, and downloads the 604 pages sequentially when the
+user requests full offline access. It reads the SVG viewBox for every page;
+the opening pages have a different viewBox origin, so hit geometry is
+transformed using the page's own coordinates rather than guessed offsets.
 
-- Project: https://github.com/quran-ws/quran-svg-elements
-- Dataset: Hafs (KFGQPC), words edition
-- CDN release: `v2.0.0`
-- Page SVG: `https://cdn.quran.ws/svg/elements/v2.0.0/words/pages/NNN.svg`
-- Per-page word index: `https://cdn.quran.ws/svg/elements/v2.0.0/words/index/by-page/NNN.json`
-- Project contribution: CC BY 4.0; artwork remains subject to KFGQPC terms.
+## Interaction and audio synchronization
 
-The app downloads one page's three files on demand, or all 604 pages (1,812
-files) when the user taps the full-download button. Requests are sequential,
-temporary files are validated before being renamed, and the downloaded cache
-survives app restarts. Versions are pinned to immutable CDN releases rather
-than following a moving `latest` alias.
+The per-page JSON provides one polygon region per ayah. A tap inside a region
+resolves to its exact surah/ayah reference and starts the existing ayah-level
+audio player. While audio is active, the reader follows the player's surah and
+ayah, highlights that ayah on the printed page, and turns pages when needed.
 
-## Synchronization limitation
+Word-level highlighting is not claimed as complete: word geometry alone does
+not provide reciter-specific audio timestamps. The app must obtain and validate
+word timing data before offering synchronized word highlighting.
 
-The player currently reports exact surah/ayah changes because its audio files
-are ayah-level MP3s. This geometry supports highlighting the active ayah and
-user-selected words at their printed locations. Automatic word-by-word
-highlighting synchronized to the reciter requires word timing timestamps; the
-SVG word boxes alone do not contain audio timing, so this feature must not be
-represented as completed until a timing source is integrated and tested.
+## Taratil reference
+
+`abdelrahman-samy-dev/taratil-quran` was reviewed as a product/UX reference
+for page turning, recitation follow-along, and offline reading. No Taratil
+source code or unlicensed assets are copied into this Flutter application.
