@@ -123,22 +123,37 @@ class MushafSvgAssetStore {
 
   /// Download the complete two-layer Mushaf and all per-page word geometry.
   /// Assets are fetched sequentially to keep peak memory/network use low.
+  Future<void> _downloadIfMissing(
+    String name,
+    bool json,
+    Future<File> Function() load,
+    void Function() onDone,
+  ) async {
+    if (!await _valid(await _file(name), json: json)) {
+      await load();
+      onDone();
+    }
+  }
+
   Future<void> downloadAll({
     required void Function(int completed, int total) onProgress,
   }) async {
-    var completed = 0;
+    var completed = await downloadedCount();
     onProgress(completed, assetCount);
     for (var page = 1; page <= pageCount; page++) {
-      final assets = [
-        () => ayahPage(page),
-        () => wordPage(page),
-        () => wordIndex(page),
-      ];
-      for (final load in assets) {
-        await load();
+      final id = _page(page);
+      await _downloadIfMissing('ayah_$id.svg', false, () => ayahPage(page), () {
         completed++;
         onProgress(completed, assetCount);
-      }
+      });
+      await _downloadIfMissing('words_$id.svg', false, () => wordPage(page), () {
+        completed++;
+        onProgress(completed, assetCount);
+      });
+      await _downloadIfMissing('words_$id.json', true, () => wordIndex(page), () {
+        completed++;
+        onProgress(completed, assetCount);
+      });
     }
   }
 
