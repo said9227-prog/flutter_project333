@@ -63,6 +63,7 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
     if (oldWidget.page != widget.page ||
         oldWidget.surah != widget.surah ||
         oldWidget.ayah != widget.ayah) {
+      _selectedWord = null;
       _future = _load();
     }
   }
