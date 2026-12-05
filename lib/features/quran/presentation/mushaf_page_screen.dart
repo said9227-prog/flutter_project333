@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -8,7 +6,8 @@ import '../../quran_audio/quran_audio_controller.dart';
 import '../../quran_tafsir/ayah_details_sheet.dart';
 import '../data/quran_repository.dart';
 import 'quran_controller.dart';
-import 'mushaf_page_store.dart';
+import 'mushaf_svg_asset_store.dart';
+import 'mushaf_svg_page_view.dart';
 
 /// Authentic scanned-page reader. Quran text is used only for navigation;
 /// the printed page itself is displayed as its original image.
@@ -23,8 +22,7 @@ class MushafPageScreen extends StatefulWidget {
 class _MushafPageScreenState extends State<MushafPageScreen> {
   late final PageController _controller =
       PageController(initialPage: widget.initialPage.clamp(1, 604) - 1);
-  final _store = MushafPageStore();
-  final Map<int, Future<File>> _files = {};
+  final _store = MushafSvgAssetStore();
   late int _page = widget.initialPage.clamp(1, 604);
   bool _allBusy = false;
   QuranAudioController? _boundAudio;
@@ -66,12 +64,9 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
   int _progress = 0;
   String? _error;
 
-  Future<File> _load(int page) =>
-      _files.putIfAbsent(page, () => _store.ensurePage(page));
-
   Future<void> _saveCurrent() async {
     try {
-      await _load(_page);
+      await Future.wait([_store.ayahPage(_page), _store.wordPage(_page), _store.wordIndex(_page)]);
       if (mounted) context.toast(context.tr('تم حفظ الصفحة دون إنترنت', 'Page saved for offline reading'));
     } catch (e) {
       if (mounted) context.toast(e.toString());
@@ -86,7 +81,7 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
       await _store.downloadAll(onProgress: (done, total) {
         if (mounted) setState(() => _progress = done);
       });
-      if (mounted) context.toast(context.tr('اكتمل تنزيل صفحات المصحف الـ604', 'All 604 Mushaf pages downloaded'));
+      if (mounted) context.toast(context.tr('اكتمل تنزيل المصحف التفاعلي كاملاً', 'Complete interactive Mushaf downloaded'));
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
     } finally {
@@ -175,9 +170,9 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
         ],
       ),
       body: Column(children: [
-        if (_allBusy) LinearProgressIndicator(value: _progress / 604),
+        if (_allBusy) LinearProgressIndicator(value: _progress / MushafSvgAssetStore.assetCount),
         if (_allBusy) Padding(padding: const EdgeInsets.all(6),
-          child: Text('${context.tr('الصفحات المحفوظة', 'Pages downloaded')}: $_progress / 604')),
+          child: Text('${context.tr('ملفات المصحف المحمّلة', 'Mushaf files downloaded')}: $_progress / ${MushafSvgAssetStore.assetCount}')),
         if (_error != null) MaterialBanner(content: Text(_error!),
           actions: [TextButton(onPressed: () => setState(() => _error = null), child: const Text('OK'))]),
         Expanded(child: PageView.builder(
@@ -186,48 +181,19 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
           onPageChanged: (i) => setState(() => _page = i + 1),
           itemBuilder: (context, index) {
             final p = index + 1;
-            return FutureBuilder<File>(
-              future: _load(p),
-              builder: (context, snapshot) {
-                if (snapshot.hasError) return Center(child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.cloud_off, size: 42),
-                    Text(context.tr('لم تُحمّل صورة الصفحة. اتصل بالإنترنت ثم أعد المحاولة.', 'Page image not available. Connect and retry.')),
-                    FilledButton.icon(onPressed: () => setState(() => _files.remove(p)),
-                      icon: const Icon(Icons.refresh), label: Text(context.tr('إعادة المحاولة', 'Retry'))),
-                  ]),
-                ));
-                if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-                return ColoredBox(
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? const Color(0xFF17231D)
-                      : const Color(0xFFF8F3E6),
-                  child: InteractiveViewer(
-                    minScale: 1,
-                    maxScale: 4,
-                    child: Center(
-                      child: Image.file(
-                        snapshot.data!,
-                        fit: BoxFit.contain,
-                        width: double.infinity,
-                        height: double.infinity,
-                        cacheWidth: 1000,
-                        filterQuality: FilterQuality.medium,
-                        errorBuilder: (context, error, stack) {
-                          return Center(
-                            child: Text(context.tr(
-                              'الصورة تالفة؛ أعد تنزيل الصفحة.',
-                              'Image corrupt; download page again.',
-                            )),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                );
-              },
+            final ayah = audio.isActive &&
+                    repo.ayah(audio.surah, audio.ayah).page == p
+                ? audio.ayah
+                : 0;
+            final surah = ayah > 0 ? audio.surah : 0;
+            return MushafSvgPageView(
+              key: ValueKey('interactive-mushaf-$p'),
+              page: p,
+              surah: surah,
+              ayah: ayah,
+              store: _store,
             );
+          }
           },
         )),
         Container(width: double.infinity, padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
