@@ -1,0 +1,70 @@
+name: Build official Madinah Mushaf pages
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-official-mushaf.yml"
+      - "tool/render_official_mushaf.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: official-mushaf-pages
+  cancel-in-progress: false
+
+jobs:
+  render-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install vector and WebP tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y inkscape webp
+      - name: Download official KFGQPC Hafs vector master
+        run: |
+          set -euo pipefail
+          mkdir -p work
+          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 30 \
+            "https://qurancomplex.gov.sa/files/downloads/1441-mushaf-hafs-ai.zip" \
+            --output work/1441-mushaf-hafs-ai.zip
+          echo "Downloaded bytes: $(stat -c%s work/1441-mushaf-hafs-ai.zip)"
+          echo "C2FA8D93A7C4F689B58EB32756E1AE56CD1B7CE4826F63E09723BE8B092224FB  work/1441-mushaf-hafs-ai.zip" | sha256sum --check -
+      - name: Render and validate all 604 pages
+        run: |
+          set -euo pipefail
+          python3 tool/render_official_mushaf.py 2>&1 | tee work/render.log
+          test "$(find work/pages -maxdepth 1 -type f -name '*.webp' | wc -l)" -eq 604
+          test -s work/mushaf-manifest.json
+          file work/pages/001.webp work/pages/604.webp | tee work/first-last.txt
+      - name: Publish immutable page assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mushaf-kfgqpc-hafs-1441-v1
+          name: Official KFGQPC Madinah Mushaf — Hafs 1441
+          body: |
+            Official vector master obtained from King Fahd Glorious Quran Printing Complex.
+            Source archive SHA-256: C2FA8D93A7C4F689B58EB32756E1AE56CD1B7CE4826F63E09723BE8B092224FB
+            604 individual WebP page assets (1800px wide, quality 92).
+            Quranic artwork is not edited; rasterization only.
+            Source and usage terms: https://qurancomplex.gov.sa/mushaf-printing
+          files: |
+            work/pages/*.webp
+            work/mushaf-manifest.json
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          make_latest: false
+      - name: Upload conversion diagnostics
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: official-mushaf-render-diagnostics
+          path: |
+            work/render.log
+            work/first-last.txt
+            work/mushaf-manifest.json
+          if-no-files-found: warn
+          retention-days: 30
