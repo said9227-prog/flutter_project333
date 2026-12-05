@@ -5,7 +5,7 @@ import '../../app/app_localization.dart';
 import '../../core/storage/app_database.dart';
 import '../../core/widgets/ui.dart';
 import '../quran/data/quran_repository.dart';
-import '../quran/presentation/mushaf_page_screen.dart';
+import '../quran/presentation/mushaf_flow_screen.dart';
 import '../quran_audio/quran_audio_controller.dart';
 
 /// Quran memorization: choose a passage, repeat it with the recitation, hide
@@ -181,8 +181,9 @@ class _MemorizationScreenState extends State<MemorizationScreen> {
                       onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute<void>(
-                          builder: (_) => MushafPageScreen(
-                            initialPage: repo.ayah(_surah, from).page,
+                          builder: (_) => MushafFlowScreen(
+                            surah: _surah,
+                            startAyah: from,
                           ),
                         ),
                       ),
