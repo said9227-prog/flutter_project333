@@ -7,36 +7,33 @@ import '../../../core/widgets/ui.dart';
 import '../data/quran_repository.dart';
 import 'quran_controller.dart';
 import 'quran_search_screen.dart';
-import 'surah_reader_screen.dart';
-import 'mushaf_page_screen.dart';
+import 'mushaf_flow_screen.dart';
 
 /// Quran hub: surahs, juz, hizb, pages and saved items.
 class QuranHomeScreen extends StatelessWidget {
   const QuranHomeScreen({super.key});
 
-  /// Opens the authentic page-based Madinah Mushaf by default.
-  /// Verse-by-verse text and translations remain available separately.
-  static void openSurah(BuildContext context, int surah, [int? ayah]) {
+  /// Opens the continuous, text-based Mushaf flow (never a page image).
+  static void openSurah(BuildContext context, int surah, [int? ayah]) =>
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => MushafFlowScreen(surah: surah, startAyah: ayah ?? 1),
+        ),
+      );
+
+  /// Page shortcuts resolve to the first ayah on that page, then open the
+  /// same flowing text reader rather than a scanned or SVG page.
+  static void openMushaf(BuildContext context, [int page = 1]) {
     final repo = context.read<QuranRepository>();
-    final target = repo.ayah(surah, ayah ?? 1);
-    openMushaf(context, target.page);
+    final firstAyah = repo.firstAyahOfPage(page.clamp(1, QuranRepository.pageCount));
+    openSurah(context, firstAyah.surah, firstAyah.number);
   }
 
-  static void openMushaf(BuildContext context, [int page = 1]) =>
-      Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => MushafPageScreen(initialPage: page),
-        ),
-      );
-  /// Keeps the verse-by-verse text and translation reader available separately.
+  /// The translation entry point uses the same reader; English is toggled
+  /// from its toolbar/settings and does not change Arabic line flow.
   static void openSurahText(BuildContext context, int surah, [int? ayah]) =>
-      Navigator.push(
-        context,
-        MaterialPageRoute<void>(
-          builder: (_) => SurahReaderScreen(surah: surah, startAyah: ayah),
-        ),
-      );
+      openSurah(context, surah, ayah);
 
   @override
   Widget build(BuildContext context) {
