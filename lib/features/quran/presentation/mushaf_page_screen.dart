@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../app/app_localization.dart';
+import '../../../app/app_router.dart';
 import '../../quran_audio/quran_audio_controller.dart';
 import '../../quran_tafsir/ayah_details_sheet.dart';
 import '../data/quran_repository.dart';
