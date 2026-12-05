@@ -131,7 +131,12 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
       ),
     );
     if (chosen != null && mounted) {
-      await context.read<QuranAudioController>().playAyah(chosen.surah, chosen.number);
+      // Start at the selected ayah and continue through the rest of its surah.
+      // One MP3 per ayah keeps the Mushaf synchronized to the exact verse.
+      await context.read<QuranAudioController>().playSurah(
+        chosen.surah,
+        startAyah: chosen.number,
+      );
       showAyahDetails(context, chosen.surah, chosen.number);
     }
   }
@@ -226,6 +231,44 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
               IconButton(tooltip: context.tr('اختيار آية', 'Select ayah'), onPressed: _selectAyah,
                 icon: const Icon(Icons.format_list_numbered)),
             ]),
+            if (first != null)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    tooltip: context.tr('الآية السابقة', 'Previous ayah'),
+                    onPressed: audio.isActive ? audio.previousAyah : null,
+                    icon: const Icon(Icons.skip_previous),
+                  ),
+                  IconButton.filled(
+                    tooltip: audio.isActive
+                        ? context.tr('إيقاف مؤقت / متابعة', 'Pause / resume')
+                        : context.tr('تشغيل من بداية الصفحة', 'Play from page start'),
+                    onPressed: () {
+                      if (audio.isActive) {
+                        audio.toggle();
+                      } else {
+                        audio.playSurah(first.surah, startAyah: first.number);
+                      }
+                    },
+                    icon: Icon(
+                      audio.isActive && audio.isPlaying
+                          ? Icons.pause
+                          : Icons.play_arrow,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: context.tr('الآية التالية', 'Next ayah'),
+                    onPressed: audio.isActive ? audio.nextAyah : null,
+                    icon: const Icon(Icons.skip_next),
+                  ),
+                  IconButton(
+                    tooltip: context.tr('مشغّل التلاوة الكامل', 'Full audio player'),
+                    onPressed: () => Navigator.pushNamed(context, Routes.quranPlayer),
+                    icon: const Icon(Icons.queue_music),
+                  ),
+                ],
+              ),
           ]),
         ),
       ]),
