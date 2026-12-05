@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Render the official KFGQPC Hafs vector master into app-ready WebP pages."""
+# Reproducible conversion: archive checksum is pinned to the official KFGQPC product page.
 import hashlib, os, re, subprocess, sys, zipfile
 from pathlib import Path
 
