@@ -161,11 +161,10 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
             onPressed: _saveCurrent, icon: const Icon(Icons.download_for_offline_outlined)),
           IconButton(tooltip: context.tr('انتقال إلى صفحة', 'Go to page'),
             onPressed: _goToPage, icon: const Icon(Icons.find_in_page_outlined)),
-          PopupMenuButton<String>(
-            tooltip: context.tr('تنزيل المصحف كاملاً', 'Download full Mushaf'),
-            onSelected: (v) { if (v == 'all') _saveAll(); },
-            itemBuilder: (_) => [PopupMenuItem(value: 'all',
-              child: Text(context.tr('تنزيل جميع الصفحات (604)', 'Download all 604 pages')))],
+          IconButton(
+            tooltip: context.tr('تحميل المصحف التفاعلي كاملاً', 'Download complete interactive Mushaf'),
+            onPressed: _allBusy ? null : _saveAll,
+            icon: const Icon(Icons.cloud_download_outlined),
           ),
         ],
       ),
