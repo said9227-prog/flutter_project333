@@ -126,7 +126,7 @@ class MushafSvgAssetStore {
   Future<void> downloadAll({
     required void Function(int completed, int total) onProgress,
   }) async {
-    var completed = await downloadedCount();
+    var completed = 0;
     onProgress(completed, assetCount);
     for (var page = 1; page <= pageCount; page++) {
       final assets = [
