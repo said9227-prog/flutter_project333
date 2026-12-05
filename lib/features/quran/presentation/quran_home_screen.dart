@@ -5,7 +5,6 @@ import '../../../app/app_localization.dart';
 import '../../../app/app_router.dart';
 import '../../../core/widgets/ui.dart';
 import '../data/quran_repository.dart';
-import 'mushaf_page_screen.dart';
 import 'quran_controller.dart';
 import 'quran_search_screen.dart';
 import 'surah_reader_screen.dart';
@@ -14,22 +13,10 @@ import 'surah_reader_screen.dart';
 class QuranHomeScreen extends StatelessWidget {
   const QuranHomeScreen({super.key});
 
-  /// Opens the authentic page-based Madinah Mushaf at the selected ayah.
-  /// The default Quran reading flow never places translation under Quran text.
-  static void openSurah(BuildContext context, int surah, [int? ayah]) {
-    final repo = context.read<QuranRepository>();
-    final safeAyah = (ayah ?? 1)
-        .clamp(1, repo.surah(surah).ayahCount)
-        .toInt();
-    final page = repo.ayah(surah, safeAyah).page;
-    Navigator.push(
-      context,
-      MaterialPageRoute<void>(
-        builder: (_) => MushafPageScreen(initialPage: page),
-      ),
-    );
-  }
-
+  /// Opens the text-based, verse-by-verse Quran reader.
+  /// Audio playback follows the exact ayah number; no scanned page images.
+  static void openSurah(BuildContext context, int surah, [int? ayah]) =>
+      openSurahText(context, surah, ayah);
   /// Keeps the verse-by-verse text and translation reader available separately.
   static void openSurahText(BuildContext context, int surah, [int? ayah]) =>
       Navigator.push(
@@ -66,35 +53,11 @@ class QuranHomeScreen extends StatelessWidget {
                     quran.lastSurah ?? 1,
                     quran.lastAyah,
                   );
-                } else if (v == 'open_mushaf') {
-                  final last = quran.lastSurah;
-                  final page = last == null
-                      ? 1
-                      : quran.repository.ayah(
-                          last,
-                          (quran.lastAyah ?? 1).clamp(
-                            1,
-                            quran.repository.surah(last).ayahCount,
-                          ).toInt(),
-                        ).page;
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => MushafPageScreen(initialPage: page),
-                    ),
-                  );
                 } else {
                   Navigator.pushNamed(context, v);
                 }
               },
               itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: 'open_mushaf',
-                  child: Text(context.tr(
-                    'المصحف العثماني · حفص · 604 صفحة',
-                    'Uthmani Mushaf · Hafs · 604 pages',
-                  )),
-                ),
                 PopupMenuItem(
                   value: 'open_surah',
                   child: Text(context.tr(
@@ -316,12 +279,16 @@ class _PageGrid extends StatelessWidget {
       itemCount: QuranRepository.pageCount,
       itemBuilder: (context, i) => InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(
-            builder: (_) => MushafPageScreen(initialPage: i + 1),
-          ),
-        ),
+        onTap: () {
+          final ayahs = context.read<QuranRepository>().pageAyahs(i + 1);
+          if (ayahs.isNotEmpty) {
+            QuranHomeScreen.openSurahText(
+              context,
+              ayahs.first.surah,
+              ayahs.first.number,
+            );
+          }
+        },
         child: Container(
           alignment: Alignment.center,
           decoration: BoxDecoration(
