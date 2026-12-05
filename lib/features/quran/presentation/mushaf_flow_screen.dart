@@ -53,7 +53,7 @@ class _MushafFlowScreenState extends State<MushafFlowScreen> {
     _quran = context.read<QuranController>();
     _audio = context.read<QuranAudioController>();
     _surah = _repo.surah(widget.surah);
-    _visibleAyah = widget.startAyah.clamp(1, _surah.ayahCount);
+    _visibleAyah = widget.startAyah.clamp(1, _surah.ayahCount).toInt();
     _translationFuture = _repo.translation(widget.surah);
 
     for (final ayah in _surah.ayahs) {
