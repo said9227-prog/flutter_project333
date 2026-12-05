@@ -8,32 +8,44 @@ import '../data/quran_repository.dart';
 import 'quran_controller.dart';
 import 'quran_search_screen.dart';
 import 'mushaf_flow_screen.dart';
+import 'mushaf_page_screen.dart';
 
 /// Quran hub: surahs, juz, hizb, pages and saved items.
 class QuranHomeScreen extends StatelessWidget {
   const QuranHomeScreen({super.key});
 
-  /// Opens the continuous, text-based Mushaf flow (never a page image).
-  static void openSurah(BuildContext context, int surah, [int? ayah]) =>
+  /// Opens the printed Madinah page containing the selected ayah.
+  static void openSurah(BuildContext context, int surah, [int? ayah]) {
+    final repository = context.read<QuranRepository>();
+    final target = repository.ayah(surah, ayah ?? 1);
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => MushafPageScreen(initialPage: target.page),
+      ),
+    );
+  }
+
+  /// Opens an exact page of the 604-page Madinah Mushaf.
+  static void openMushaf(BuildContext context, [int page = 1]) {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => MushafPageScreen(
+          initialPage: page.clamp(1, QuranRepository.pageCount).toInt(),
+        ),
+      ),
+    );
+  }
+
+  /// Keeps the optional text/translation reader available from the menu.
+  static void openSurahText(BuildContext context, int surah, [int? ayah]) =>
       Navigator.push(
         context,
         MaterialPageRoute<void>(
           builder: (_) => MushafFlowScreen(surah: surah, startAyah: ayah ?? 1),
         ),
       );
-
-  /// Page shortcuts resolve to the first ayah on that page, then open the
-  /// same flowing text reader rather than a scanned or SVG page.
-  static void openMushaf(BuildContext context, [int page = 1]) {
-    final repo = context.read<QuranRepository>();
-    final firstAyah = repo.firstAyahOfPage(page.clamp(1, QuranRepository.pageCount).toInt());
-    openSurah(context, firstAyah.surah, firstAyah.number);
-  }
-
-  /// The translation entry point uses the same reader; English is toggled
-  /// from its toolbar/settings and does not change Arabic line flow.
-  static void openSurahText(BuildContext context, int surah, [int? ayah]) =>
-      openSurah(context, surah, ayah);
 
   @override
   Widget build(BuildContext context) {

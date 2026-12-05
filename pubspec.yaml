@@ -45,6 +45,7 @@ dependencies:
   # Audio (single shared player, background + lock-screen controls)
   just_audio: ^0.10.0
   just_audio_background: ^0.0.1-beta.17
+  flutter_svg: ^2.2.1
 
   # Misc utilities
   url_launcher: ^6.3.0
