@@ -9,8 +9,7 @@ import 'quran_controller.dart';
 import 'mushaf_svg_asset_store.dart';
 import 'mushaf_svg_page_view.dart';
 
-/// Authentic scanned-page reader. Quran text is used only for navigation;
-/// the printed page itself is displayed as its original image.
+/// Interactive KFGQPC vector Mushaf reader with ayah and word geometry.
 class MushafPageScreen extends StatefulWidget {
   const MushafPageScreen({super.key, this.initialPage = 1});
   final int initialPage;
@@ -192,7 +191,6 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
               ayah: ayah,
               store: _store,
             );
-          }
           },
         )),
         Container(width: double.infinity, padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
