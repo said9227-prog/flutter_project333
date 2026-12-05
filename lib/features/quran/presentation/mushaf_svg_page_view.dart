@@ -91,19 +91,19 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
 
   String _mergeAyahLayer(String base, String ayahSource, int surah, int ayah,
       {String? selectedWord}) {
-    final polygonTags = RegExp(r'<path\b[^>]*class=["\'][^"\']*ayahPolygon[^"\']*["\'][^>]*>')
+    final polygonTags = RegExp(r'''<path\b[^>]*class=["'][^"']*ayahPolygon[^"']*["'][^>]*>''')
         .allMatches(ayahSource);
     String? activePolygon;
     for (final match in polygonTags) {
       final tag = match.group(0)!;
-      final s = RegExp(r'\bsurah=["\'](\d+)["\']').firstMatch(tag);
-      final a = RegExp(r'\bayah=["\'](\d+)["\']').firstMatch(tag);
+      final s = RegExp(r'''\bsurah=["'](\d+)["']''').firstMatch(tag);
+      final a = RegExp(r'''\bayah=["'](\d+)["']''').firstMatch(tag);
       if (s != null && a != null &&
           int.tryParse(s.group(1)!) == surah &&
           int.tryParse(a.group(1)!) == ayah) {
         activePolygon = tag
-            .replaceFirst(RegExp(r'\bfill-opacity=["\'][^"\']*["\']'), 'fill-opacity="0.24"')
-            .replaceFirst(RegExp(r'\bfill=["\'][^"\']*["\']'), 'fill="#D7A84B"');
+            .replaceFirst(RegExp(r'''\bfill-opacity=["'][^"']*["']'''), 'fill-opacity="0.24"')
+            .replaceFirst(RegExp(r'''\bfill=["'][^"']*["']'''), 'fill="#D7A84B"');
         if (!activePolygon.contains('fill=')) {
           activePolygon = activePolygon.replaceFirst('class=', 'fill="#D7A84B" class=');
         }
@@ -123,7 +123,7 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
 
   String _paintWord(String svg, String key) {
     final escaped = RegExp.escape(key);
-    final marker = RegExp('data-word-key=["\\']$escaped["\\']').firstMatch(svg);
+    final marker = RegExp(r'''data-word-key=["']'''+escaped+r'''["']''').firstMatch(svg);
     if (marker == null) return svg;
     final start = svg.lastIndexOf('<g', marker.start);
     if (start < 0) return svg;
@@ -144,7 +144,7 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
     if (end <= start) return svg;
     var group = svg.substring(start, end);
     group = group.replaceAll(
-      RegExp(r'\bfill=["\'][^"\']+["\']'),
+      RegExp(r'''\bfill=["'][^"']+["']'''),
       'fill="#D7A84B"',
     );
     return svg.replaceRange(start, end, group);
@@ -211,7 +211,7 @@ class _MushafSvgPageViewState extends State<MushafSvgPageView> {
   }
 
   _MushafViewBox _viewBox(String svg) {
-    final match = RegExp(r'viewBox=["\']([^"\']+)["\']').firstMatch(svg);
+    final match = RegExp(r'''viewBox=["']([^"']+)["']''').firstMatch(svg);
     final values = match?.group(1)?.trim().split(RegExp(r'\s+'));
     if (values == null || values.length != 4) {
       return const _MushafViewBox(0, 0, 345, 550);
