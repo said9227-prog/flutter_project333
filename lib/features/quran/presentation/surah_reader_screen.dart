@@ -31,6 +31,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   late final QuranAudioController _audio;
   late final QuranController _quran;
   int _lastScrolledAyah = 0;
+  int _visibleAyah = 1;
   Future<List<String>>? _translation;
 
   @override
@@ -45,6 +46,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     _quran = context.read<QuranController>();
     _translation = repo.translation(widget.surah);
     _audio.addListener(_followAudio);
+    _scroll.addListener(_trackVisibleAyah);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final a = widget.startAyah;
       if (a == null) return;
@@ -79,23 +81,30 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
     }
   }
 
-  /// Approximate first visible ayah derived from the scroll fraction.
-  int _approxAyah() {
-    final count = _keys.length;
-    if (!_scroll.hasClients || _scroll.position.maxScrollExtent <= 0) {
-      return widget.startAyah ?? 1;
+  /// Resolve the actual first visible ayah from its rendered position.
+  /// This avoids estimating an ayah from scroll percentage when tile heights
+  /// differ because of long verses, font scaling, or translations.
+  void _trackVisibleAyah() {
+    if (!mounted || !_scroll.hasClients) return;
+    final viewportTop = MediaQuery.of(context).padding.top + kToolbarHeight;
+    for (var number = 1; number <= _keys.length; number++) {
+      final tileContext = _keys[number]?.currentContext;
+      final renderObject = tileContext?.findRenderObject();
+      if (renderObject is! RenderBox || !renderObject.hasSize) continue;
+      final top = renderObject.localToGlobal(Offset.zero).dy;
+      final bottom = top + renderObject.size.height;
+      if (bottom > viewportTop) {
+        _visibleAyah = number;
+        return;
+      }
     }
-    final f = (_scroll.offset / _scroll.position.maxScrollExtent).clamp(
-      0.0,
-      1.0,
-    );
-    return (1 + f * (count - 1)).round();
   }
 
   @override
   void dispose() {
     _audio.removeListener(_followAudio);
-    _quran.markRead(widget.surah, _approxAyah());
+    _scroll.removeListener(_trackVisibleAyah);
+    _quran.markRead(widget.surah, _visibleAyah);
     _scroll.dispose();
     super.dispose();
   }
@@ -178,10 +187,12 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
         future: _translation,
         builder: (context, snap) {
           final translations = snap.data;
-          return ListView(
+          return SingleChildScrollView(
             controller: _scroll,
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 120),
-            children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
               _SurahHeader(
                 surah: surah,
                 bismillah: repo.bismillah,
@@ -208,7 +219,8 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
                   onPlay: () => audio.playSurah(a.surah, startAyah: a.number),
                   onBookmark: () => quran.toggleBookmark(a.surah, a.number),
                 ),
-            ],
+              ],
+            ),
           );
         },
       ),
