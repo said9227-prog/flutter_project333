@@ -8,15 +8,27 @@ import '../data/quran_repository.dart';
 import 'quran_controller.dart';
 import 'quran_search_screen.dart';
 import 'surah_reader_screen.dart';
+import 'mushaf_page_screen.dart';
 
 /// Quran hub: surahs, juz, hizb, pages and saved items.
 class QuranHomeScreen extends StatelessWidget {
   const QuranHomeScreen({super.key});
 
-  /// Opens the text-based, verse-by-verse Quran reader.
-  /// Audio playback follows the exact ayah number; no scanned page images.
-  static void openSurah(BuildContext context, int surah, [int? ayah]) =>
-      openSurahText(context, surah, ayah);
+  /// Opens the authentic page-based Madinah Mushaf by default.
+  /// Verse-by-verse text and translations remain available separately.
+  static void openSurah(BuildContext context, int surah, [int? ayah]) {
+    final repo = context.read<QuranRepository>();
+    final target = repo.ayah(surah, ayah ?? 1);
+    openMushaf(context, target.page);
+  }
+
+  static void openMushaf(BuildContext context, [int page = 1]) =>
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (_) => MushafPageScreen(initialPage: page),
+        ),
+      );
   /// Keeps the verse-by-verse text and translation reader available separately.
   static void openSurahText(BuildContext context, int surah, [int? ayah]) =>
       Navigator.push(
@@ -282,11 +294,7 @@ class _PageGrid extends StatelessWidget {
         onTap: () {
           final ayahs = context.read<QuranRepository>().pageAyahs(i + 1);
           if (ayahs.isNotEmpty) {
-            QuranHomeScreen.openSurahText(
-              context,
-              ayahs.first.surah,
-              ayahs.first.number,
-            );
+            QuranHomeScreen.openMushaf(context, i + 1);
           }
         },
         child: Container(
