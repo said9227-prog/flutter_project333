@@ -26,7 +26,7 @@ class QuranHomeScreen extends StatelessWidget {
   /// same flowing text reader rather than a scanned or SVG page.
   static void openMushaf(BuildContext context, [int page = 1]) {
     final repo = context.read<QuranRepository>();
-    final firstAyah = repo.firstAyahOfPage(page.clamp(1, QuranRepository.pageCount));
+    final firstAyah = repo.firstAyahOfPage(page.clamp(1, QuranRepository.pageCount).toInt());
     openSurah(context, firstAyah.surah, firstAyah.number);
   }
 
