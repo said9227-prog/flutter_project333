@@ -27,6 +27,42 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
   final Map<int, Future<File>> _files = {};
   late int _page = widget.initialPage.clamp(1, 604);
   bool _allBusy = false;
+  QuranAudioController? _boundAudio;
+  int? _lastFollowedPage;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final audio = context.read<QuranAudioController>();
+    if (!identical(_boundAudio, audio)) {
+      _boundAudio?.removeListener(_followAudio);
+      _boundAudio = audio;
+      audio.addListener(_followAudio);
+      _followAudio();
+    }
+  }
+
+  /// Keep the authentic 604-page image reader aligned with the currently
+  /// recited ayah. Page numbers come from the bundled Uthmani Quran metadata.
+  void _followAudio() {
+    final audio = _boundAudio;
+    if (!mounted || audio == null || !audio.isActive ||
+        audio.surah < 1 || audio.ayah < 1) return;
+    final repo = context.read<QuranRepository>();
+    final targetPage = repo.ayah(audio.surah, audio.ayah).page;
+    if (targetPage == _lastFollowedPage && targetPage == _page) return;
+    _lastFollowedPage = targetPage;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _boundAudio != audio || !audio.isActive) return;
+      if (targetPage != _page) {
+        _controller.animateToPage(
+          targetPage - 1,
+          duration: const Duration(milliseconds: 320),
+          curve: Curves.easeInOut,
+        );
+      }
+    });
+  }
   int _progress = 0;
   String? _error;
 
@@ -108,6 +144,7 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
 
   @override
   void dispose() {
+    _boundAudio?.removeListener(_followAudio);
     final first = context.read<QuranRepository>().pageAyahs(_page).firstOrNull;
     if (first != null) context.read<QuranController>().markRead(first.surah, first.number);
     _controller.dispose();
@@ -198,7 +235,25 @@ class _MushafPageScreenState extends State<MushafPageScreen> {
           child: Column(children: [
             Text(first == null ? '' : '${repo.surah(first.surah).nameAr} • ${context.tr('الجزء', 'Juz')} ${first.juz}',
               style: context.text.labelMedium),
-            if (audio.isActive) Text('${context.tr('التلاوة الحالية', 'Reciting')}: ${repo.surah(audio.surah).nameAr} • ${audio.ayah}'),
+            if (audio.isActive && audio.surah > 0 && audio.ayah > 0)
+              Material(
+                color: context.cs.primaryContainer,
+                borderRadius: BorderRadius.circular(10),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.graphic_eq, size: 18, color: context.cs.onPrimaryContainer),
+                      const SizedBox(width: 7),
+                      Text(
+                        '${context.tr('يتلو الآن', 'Now reciting')}: ${repo.surah(audio.surah).nameAr} • ${audio.ayah}',
+                        style: TextStyle(color: context.cs.onPrimaryContainer, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               IconButton(onPressed: _page > 1 ? () => _controller.previousPage(duration: const Duration(milliseconds: 220), curve: Curves.easeOut) : null,
                 icon: const Icon(Icons.chevron_left)),
