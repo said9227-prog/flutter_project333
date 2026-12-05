@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
-/// On-demand cache for 604 scanned Madinah Mushaf pages.
+/// On-demand cache for 604 published Madinah-style page PNGs.\n/// See assets/quran/MUSHAF_SOURCES.md for provenance and verification limits.
 class MushafPageStore {
   static const int pageCount = 604;
   static const String source = 'https://raw.githubusercontent.com/Miftah-Fentaw/Quran_webp/main/png';
