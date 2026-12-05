@@ -6,7 +6,7 @@ import '../../../core/utilities/arabic_text.dart';
 import '../../../core/widgets/ui.dart';
 import '../data/quran_repository.dart';
 import '../domain/quran_models.dart';
-import 'mushaf_page_screen.dart';
+import 'mushaf_flow_screen.dart';
 import 'surah_reader_screen.dart';
 
 /// Search the Quran text (Arabic, diacritics ignored), the English
@@ -145,12 +145,12 @@ class _QuranSearchScreenState extends State<QuranSearchScreen> {
                         ),
                         onTap: () {
                           if (_scope == 'quran') {
-                            final page = repo.ayah(h.surah, h.ayah).page;
                             Navigator.push(
                               context,
                               MaterialPageRoute<void>(
-                                builder: (_) => MushafPageScreen(
-                                  initialPage: page,
+                                builder: (_) => MushafFlowScreen(
+                                  surah: h.surah,
+                                  startAyah: h.ayah,
                                 ),
                               ),
                             );
